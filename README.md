@@ -1,27 +1,24 @@
-Wide-Bit Subnet & Packet Header Sandbox
+# IPv4 Subnet Calculator & Packet Header Inspector
 
-A lightweight, client-side network engineering sandbox built in vanilla HTML, CSS, and JavaScript. It combines an arbitrary-precision subnet calculator with a 5-tuple packet header constructor for visualizing bitwise masking and IP-in-IP encapsulation.
+A lightweight, client-side network engineering tool built with vanilla HTML, CSS, and JavaScript. It combines a real-time 32-bit CIDR subnet calculator with a segmented packet header inspector for visualizing IPv4, TCP/UDP, and IP-in-IP encapsulation structures.
 
-Core Technical Features
+Key Features
 
 
-1. Arbitrary-Precision Bitwise Engine (`BigInt`)
+1. Interactive IPv4 CIDR Subnet Calculator
 
-Standard JavaScript Number types lose precision above 2⁵³ - 1 and bitwise operators (`<<`, `>>`, `&`, `|`) truncate values to signed 32-bit integers. This tool uses native `BigInt` arithmetic to perform lossless subnet calculations across wider bit boundaries:
-• 40-Bit Mode (2⁴⁰): Models 1,099,511,627,776 addresses across four 10-bit segments.
-• 42-Bit Mode (2⁴²): Quadruples the address space to 4,398,046,511,104 addresses buffer, demonstrating exponential scaling ($2^n$) per additional prefix bit.
+• **Real-Time Prefix Slider** (`/0` – `/32`): Dynamically calculates usable host counts ($2^n$ - 2), network addresses, broadcast addresses, subnet masks, and wildcard masks.
+• **Binary Netmask Visualization**: Displays the 32-bit binary mask split across four octets, distinguishing network prefix bits from host bits.
+• **RFC 1918 & Scope Detection**: Automatically identifies Private LAN (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), Loopback (`127.0.0.0/8`), Link-Local (`169.254.0.0/16`), and Public Internet address ranges.
 
-2. Real-Time Prefix & Mask Visualization
+2. Packet Constructor & Hex Editor Inspector
 
-• Interactive CIDR Slider: Dynamically partitions network bits from host bits and calculates usable host counts, network boundaries, and wildcard inversions.
-• Binary & Base-3 Matrix View: Renders live bit-level alignment across segments to illustrate how bitmasks filter address ranges.
+• **5-Tuple Header Builder**: Constructs zero-payload headers using `Protocol`, `Source IP`, `Source Port`, `Destination IP`, and `Destination Port`.
+• **Encapsulation Preview**: Models standard 20-byte IPv4 headers paired with TCP (SYN) or UDP headers, as well as nested IP-in-IP encapsulation (`4-in-4` per RFC 2003 and experimental IPv5 `5-in-4` / `4-in-5` header layouts) strictly in browser memory.
+• **Multi-Radix Memory Map**: Inspects segmented header offsets (`0x0000` – `0x0028`) in **Hexadecimal (Base-16), Decimal (Base-10),** or **Octal (Base-8)** alongside field-level decoding.
 
-3. Client-Side 5-Tuple & Encapsulation Constructor
 
-• Zero-Payload Header Preview: Constructs valid 20-byte IPv4 headers paired with 20-byte TCP (SYN) or 8-byte UDP transport headers using a 5-tuple (`Protocol`, `Source IP`, `Source Port`, `Destination IP`, `Destination Port`).
-• IP-in-IP Encapsulation Sandbox: Models nested 48-byte headers (outer IP header with Protocol `4` per RFC 2003 wrapping an inner loopback header) strictly in browser memory without transmitting live network packets.
+Technical Stack
 
-Architecture & Stack
-
-• Zero Dependencies: Pure HTML5, CSS Grid/Custom Properties, and ES2020+ JavaScript (`BigInt`).
-• Client-Side Execution: Runs entirely in the browser with no backend server required, deployable directly via GitHub Pages.
+• **Zero Dependencies**: Built with pure HTML5, CSS Grid, and ES2020+ JavaScript (`BigInt`).
+• **Static Hosting**: Runs completely client-side in any modern web browser via GitHub Pages.
