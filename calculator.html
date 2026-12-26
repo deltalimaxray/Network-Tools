@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>32-Bit Protocol &amp; Bit-Reduction Calculator</title>
+  <style>
+    :root {
+      --bg-body: #15191b;
+      --bg-card: #1e2326;
+      --bg-input: #272d31;
+      --border-color: #32393e;
+      --text-main: #edf1f4;
+      --text-muted: #93a0a8;
+      --accent-orange: #ff7b29;
+      --accent-green: #64c855;
+      --accent-blue: #4ea1f3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title-main {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      background: var(--bg-input);
+      color: var(--accent-orange);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.65rem;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent-orange); }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .result-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .stat-val.orange { color: var(--accent-orange); }
+    .stat-val.blue { color: var(--accent-blue); }
+
+    .note-box {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">32-Bit Protocol &amp; Modulo Reduction Calculator</div>
+        <span class="badge">IPv4 / ST-II (RFC 1819)</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="wideInput">Input Integer or Dotted Value (up to 42-bit)</label>
+          <input type="text" id="wideInput" value="1099511627775" spellcheck="false" />
+        </div>
+        <div>
+          <label for="reductionMode">Reduction Method into 32-Bit IPv4</label>
+          <select id="reductionMode">
+            <option value="mod32" selected>Modulo 2³² (Standard 32-Bit Wrap)</option>
+            <option value="xorfold">XOR-Fold (Upper Bits Folded into Lower 32)</option>
+            <option value="truncate">Low-32 Bitmask (&amp; 0xFFFFFFFF)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div class="stat-box">
+          <div class="stat-label">Reduced 32-Bit IPv4</div>
+          <div class="stat-val orange" id="outIpv4">255.255.255.255</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">IPv5 (ST-II) Header Byte 0</div>
+          <div class="stat-val blue" id="outIpv5">0x55 (Ver 5, IHL 5)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">32-Bit Hex Word</div>
+          <div class="stat-val" id="outHex">0xFFFFFFFF</div>
+        </div>
+      </div>
+
+      <div class="note-box" id="explainText">
+        Standard IPv4 and historical IPv5 (Internet Stream Protocol, RFC 1819) both use 32-bit addresses. Any larger integer reduced modulo 2³² maps cleanly into four 8-bit octets (0–255).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wideInput = document.getElementById("wideInput");
+    const reductionMode = document.getElementById("reductionMode");
+    const outIpv4 = document.getElementById("outIpv4");
+    const outIpv5 = document.getElementById("outIpv5");
+    const outHex = document.getElementById("outHex");
+    const explainText = document.getElementById("explainText");
+
+    function toDotted(int32) {
+      const a = Number((int32 >> 24n) & 255n);
+      const b = Number((int32 >> 16n) & 255n);
+      const c = Number((int32 >> 8n) & 255n);
+      const d = Number(int32 & 255n);
+      return a + "." + b + "." + c + "." + d;
+    }
+
+    function updateCalc() {
+      const raw = wideInput.value.trim();
+      let val = 0n;
+
+      try {
+        if (raw.includes(".")) {
+          const parts = raw.split(".");
+          for (let i = 0; i < parts.length; i++) {
+            const seg = BigInt(parseInt(parts[i], 10) || 0);
+            val = (val << 8n) + seg;
+          }
+        } else {
+          val = BigInt(raw || "0");
+        }
+      } catch (e) {
+        outIpv4.textContent = "Invalid number";
+        return;
+      }
+
+      if (val < 0n) val = -val;
+
+      const mask32 = 0xffffffffn;
+      let reduced = 0n;
+      const mode = reductionMode.value;
+
+      if (mode === "mod32") {
+        reduced = val % (1n << 32n);
+        explainText.textContent = "Modulo 2³² divides the input by 4,294,967,296 and keeps the remainder as a standard 32-bit IPv4/ST-II address.";
+      } else if (mode === "xorfold") {
+        const lower = val & mask32;
+        const upper = (val >> 32n) & mask32;
+        reduced = (lower ^ upper) & mask32;
+        explainText.textContent = "XOR-folding takes any bits above bit 32 and XORs them directly into the lower 32-bit address word.";
+      } else {
+        reduced = val & mask32;
+        explainText.textContent = "Bitwise AND with 0xFFFFFFFF masks off upper bits and retains the lowest 32 bits.";
+      }
+
+      outIpv4.textContent = toDotted(reduced);
+      outIpv5.textContent = "0x55 -> " + toDotted(reduced);
+      outHex.textContent = "0x" + reduced.toString(16).toUpperCase().padStart(8, "0");
+    }
+
+    wideInput.addEventListener("input", updateCalc);
+    reductionMode.addEventListener("change", updateCalc);
+    updateCalc();
+  </script>
+</body>
+</html>
