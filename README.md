@@ -19,7 +19,7 @@ Standard JavaScript Number types lose precision above 2⁵³ - 1 and bitwise ope
 3. Client-Side 5-Tuple & Encapsulation Constructor
 
 • Zero-Payload Header Preview: Constructs valid 20-byte IPv4 headers paired with 20-byte TCP (SYN) or 8-byte UDP transport headers using a 5-tuple (`Protocol`, `Source IP`, `Source Port`, `Destination IP`, `Destination Port`).
-• IP-in-IP Encapsulation Sandbox: Models nested 48-byte headers (outer IP header with Protocol 4 per RFC 2003 wrapping an inner loopback header) strictly in browser memory without transmitting live network packets.
+• IP-in-IP Encapsulation Sandbox: Models nested 48-byte headers (outer IP header with Protocol `4` per RFC 2003 wrapping an inner loopback header) strictly in browser memory without transmitting live network packets.
 
 Architecture & Stack
 
