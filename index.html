@@ -3,27 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPv4 Subnet Calculator</title>
-  <!--- Android A.I. (Google) --->
+  <title>Custom Wide-Bit & Ternary Subnet Sandbox</title>
+    <!--- Android A.I. (Google) --->
   <style>
-:root {
-  --bg-body: #15191b;
-  --bg-card: #1e2326;
-  --bg-input: #272d31;
-  --border-color: #32393e;
-  --text-main: #edf1f4;
-  --text-muted: #93a0a8;
-  --accent-orange: #ff7b29;
-  --accent-green: #64c855;
+    :root {
+      --bg-body: #15191b;
+      --bg-card: #1e2326;
+      --bg-input: #272d31;
+      --border-color: #32393e;
+      --text-main: #edf1f4;
+      --text-muted: #93a0a8;
+      --accent-orange: #ff7b29;
+      --accent-green: #64c855;
+      --accent-amber: #f59e0b;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background-color: var(--bg-body);
@@ -37,7 +34,7 @@
 
     .container {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
@@ -54,6 +51,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 1rem;
     }
 
     .label-muted {
@@ -66,16 +64,34 @@
       font-size: 1.75rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--accent-orange);
     }
 
-    .route-prefix {
-      text-align: right;
+    .mode-switch {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
     }
 
-    .route-prefix .val {
+    .mode-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
       font-weight: 600;
-      font-size: 1rem;
+      cursor: pointer;
     }
+
+    .mode-btn.active {
+      background: var(--accent-orange);
+      color: #15191b;
+      border-color: var(--accent-orange);
+    }
+
+    .route-prefix { text-align: right; }
+    .route-prefix .val { font-weight: 600; font-size: 1.1rem; }
 
     .controls-grid {
       display: grid;
@@ -84,9 +100,7 @@
     }
 
     @media (max-width: 600px) {
-      .controls-grid {
-        grid-template-columns: 1fr;
-      }
+      .controls-grid { grid-template-columns: 1fr; }
     }
 
     .control-group label {
@@ -96,8 +110,7 @@
       margin-bottom: 0.5rem;
     }
 
-    input[type="text"],
-    select {
+    input[type="text"], select {
       width: 100%;
       background-color: var(--bg-input);
       border: 1px solid var(--border-color);
@@ -106,17 +119,10 @@
       border-radius: 6px;
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.15s;
     }
 
-    input[type="text"]:focus,
-    select:focus {
-      border-color: var(--accent-blue);
-    }
-
-    input.invalid {
-      border-color: #ef4444;
-    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent-orange); }
+    input.invalid { border-color: #ef4444; }
 
     .slider-container {
       display: flex;
@@ -143,22 +149,11 @@
       border-radius: 50%;
       background: #ffffff;
       cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    input[type="range"]::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      cursor: pointer;
-      border: none;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     }
 
     .prefix-badge {
       font-weight: 600;
-      min-width: 2.5rem;
+      min-width: 3rem;
       text-align: right;
     }
 
@@ -171,20 +166,9 @@
       border-bottom: 1px solid var(--border-color);
     }
 
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .dot.blue { background-color: var(--accent-blue); }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.orange { background-color: var(--accent-orange); }
     .dot.green { background-color: var(--accent-green); }
 
     .details-grid {
@@ -195,9 +179,7 @@
     }
 
     @media (max-width: 650px) {
-      .details-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .details-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .detail-item .title {
@@ -207,62 +189,71 @@
     }
 
     .detail-item .value {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       word-break: break-word;
     }
 
-    .binary-section .title {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 0.35rem;
+    .matrix-box {
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
     }
 
-    .binary-octets {
+    .matrix-row .title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .mono-stream {
       font-family: var(--font-mono);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       letter-spacing: 0.04em;
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
     }
 
-    .bit-net {
-      color: var(--text-main);
-    }
-
-    .bit-host {
-      color: var(--text-muted);
-      opacity: 0.55;
-    }
+    .bit-net { color: var(--text-main); }
+    .bit-trit { color: var(--accent-amber); font-weight: 600; }
+    .bit-host { color: var(--text-muted); opacity: 0.5; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="card header-card">
       <div>
-        <div class="label-muted">Usable host addresses</div>
-        <div class="hero-value" id="usableHosts">1</div>
+        <div class="label-muted">Usable host addresses (256⁵ / 42-bit)</div>
+        <div class="hero-value" id="usableHosts">1,099,511,627,774</div>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btn40" type="button">40-Bit (256⁵ = 1.1T)</button>
+          <button class="mode-btn" id="btn42" type="button">42-Bit (2⁴² = 4.4T)</button>
+        </div>
       </div>
       <div class="route-prefix">
         <div class="label-muted">Route prefix</div>
-        <div class="val" id="routePrefix">/32</div>
+        <div class="val" id="routePrefix">/0</div>
       </div>
     </div>
 
     <div class="card controls-grid">
       <div class="control-group">
-        <label for="ipInput">IP address</label>
-        <input type="text" id="ipInput" value="8.8.8.8" spellcheck="false" />
+        <label for="ipInput">Extended address (0–999 per segment)</label>
+        <input type="text" id="ipInput" value="999.744.510.255" spellcheck="false" />
       </div>
       <div class="control-group">
-        <label for="presetSelect">IP preset</label>
+        <label for="presetSelect">Address preset</label>
         <select id="presetSelect">
           <option value="custom">Custom</option>
-          <option value="192.168.1.1">192.168.1.1 (Home / LAN)</option>
-          <option value="10.0.0.1">10.0.0.1 (Enterprise)</option>
-          <option value="172.16.0.1">172.16.0.1 (Data center)</option>
-          <option value="8.8.8.8" selected>8.8.8.8 (Public Internet)</option>
+          <option value="255.255.255.255">255.255.255.255 (Tier 1: 255 Base)</option>
+          <option value="510.510.510.510">510.510.510.510 (Tier 2: 510 Block)</option>
+          <option value="744.744.744.744">744.744.744.744 (Tier 3: 744 Block)</option>
+          <option value="999.744.510.255" selected>999.744.510.255 (Tiered Base)</option>
+          <option value="999.999.999.999">999.999.999.999 (Tier 4: 999 Max)</option>
         </select>
       </div>
     </div>
@@ -271,8 +262,8 @@
       <div class="control-group">
         <label for="prefixSlider">Prefix length</label>
         <div class="slider-container">
-          <input type="range" id="prefixSlider" min="0" max="32" value="32" />
-          <span class="prefix-badge" id="sliderBadge">/32</span>
+          <input type="range" id="prefixSlider" min="0" max="40" value="0" />
+          <span class="prefix-badge" id="sliderBadge">/0</span>
         </div>
       </div>
     </div>
@@ -280,253 +271,231 @@
     <div class="card">
       <div class="bit-legend">
         <div class="legend-item">
-          <span class="dot blue"></span>
-          <span id="networkBitsText">Network 32 bits (100.0%)</span>
+          <span class="dot orange"></span>
+          <span id="networkBitsText">Network 0 bits (0.0%)</span>
         </div>
         <div class="legend-item">
           <span class="dot green"></span>
-          <span id="hostBitsText">Host 0 bits (0.0%)</span>
+          <span id="hostBitsText">Host 40 bits (100.0%)</span>
         </div>
       </div>
 
+      <!-- Row 1 & Row 2 aligned: Total Addresses under Subnet Mask, Scope under Wildcard -->
       <div class="details-grid">
         <div class="detail-item">
           <div class="title">Network address</div>
-          <div class="value" id="networkAddr">8.8.8.8</div>
+          <div class="value" id="networkAddr">0.0.0.0</div>
         </div>
         <div class="detail-item">
-          <div class="title">Broadcast address</div>
-          <div class="value" id="broadcastAddr">None (host route)</div>
+          <div class="title">Broadcast ceiling</div>
+          <div class="value" id="broadcastAddr">999.999.999.999</div>
         </div>
         <div class="detail-item">
-          <div class="title">Subnet mask</div>
-          <div class="value" id="subnetMask">255.255.255.255</div>
+          <div class="title">Tiered subnet filter</div>
+          <div class="value" id="subnetMask">0.0.0.0</div>
         </div>
         <div class="detail-item">
-          <div class="title">Wildcard mask</div>
-          <div class="value" id="wildcardMask">0.0.0.0</div>
+          <div class="title">Wildcard mask (255-inv)</div>
+          <div class="value" id="wildcardMask">255.255.255.255</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="title">Active tier filter</div>
+          <div class="value" id="tierRange">744 – 999</div>
         </div>
         <div class="detail-item">
-          <div class="title">Usable IP range</div>
-          <div class="value" id="usableRange">8.8.8.8</div>
+          <div class="title">Folded 8-bit octet</div>
+          <div class="value" id="foldedOctet">0.0.0.0</div>
         </div>
         <div class="detail-item">
           <div class="title">Total addresses</div>
-          <div class="value" id="totalAddresses">1</div>
+          <div class="value" id="totalAddresses">1,099,511,627,776</div>
         </div>
         <div class="detail-item">
-          <div class="title">IP scope</div>
-          <div class="value" id="ipScope">Public Internet</div>
+          <div class="title">Address scope</div>
+          <div class="value" id="ipScope">Custom Wide-Bit Sandbox</div>
         </div>
       </div>
 
-      <div class="binary-section">
-        <div class="title">Binary netmask</div>
-        <div class="binary-octets" id="binaryMask"></div>
+      <div class="matrix-box">
+        <div class="matrix-row">
+          <div class="title">Binary netmask (10-bit segments)</div>
+          <div class="mono-stream" id="binaryMask"></div>
+        </div>
+        <div class="matrix-row">
+          <div class="title">Ternary folded mask (2 & 1 -> active 1, folded to 255-octet)</div>
+          <div class="mono-stream" id="ternaryMask"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const TOTAL_BITS = 32n;
-    const MAX_INT = (1n << TOTAL_BITS) - 1n;
+    let totalBits = 40n;
 
     const elements = {
+      btn40: document.getElementById("btn40"),
+      btn42: document.getElementById("btn42"),
       ipInput: document.getElementById("ipInput"),
       presetSelect: document.getElementById("presetSelect"),
       prefixSlider: document.getElementById("prefixSlider"),
       sliderBadge: document.getElementById("sliderBadge"),
       routePrefix: document.getElementById("routePrefix"),
-      usableHosts: document.getElementById("usableHosts"),
-      networkBitsText: document.getElementById("networkBitsText"),
-      hostBitsText: document.getElementById("hostBitsText"),
-      networkAddr: document.getElementById("networkAddr"),
-      broadcastAddr: document.getElementById("broadcastAddr"),
-      subnetMask: document.getElementById("subnetMask"),
-      wildcardMask: document.getElementById("wildcardMask"),
-      usableRange: document.getElementById("usableRange"),
-      totalAddresses: document.getElementById("totalAddresses"),
-      ipScope: document.getElementById("ipScope"),
-      binaryMask: document.getElementById("binaryMask"),
-    };
-
-    function parseIPv4(ipStr) {
-      const parts = ipStr.trim().split(".");
-      if (parts.length !== 4) return null;
-      let result = 0n;
-      for (const part of parts) {
-        if (!/^\d+$/.test(part)) return null;
-        const num = Number(part);
-        if (num < 0 || num > 255) return null;
-        result = (result << 8n) | BigInt(num);
-      }
-      return result;
-    }
-
-    function intToIPv4(num) {
-      return [
-        Number((num >> 24n) & 255n),
-        Number((num >> 16n) & 255n),
-        Number((num >> 8n) & 255n),
-        Number(num & 255n),
-      ].join(".");
-    }
-
-    function getIpScope(ipInt) {
-      const firstOctet = Number((ipInt >> 24n) & 255n);
-      const secondOctet = Number((ipInt >> 16n) & 255n);
-
-      if (firstOctet === 10) return "Private (RFC 1918)";
-      if (firstOctet === 172 && secondOctet >= 16 && secondOctet <= 31) return "Private (RFC 1918)";
-      if (firstOctet === 192 && secondOctet === 168) return "Private (RFC 1918)";
-      if (firstOctet === 127) return "Loopback";
-      if (firstOctet === 169 && secondOctet === 254) return "Link-Local";
-      return "Public Internet";
-    }
-
-    function updateSliderFill(prefix) {
-      const pct = (prefix / Number(TOTAL_BITS)) * 100;
-      elements.prefixSlider.style.background = `linear-gradient(to right, #4ea1f3 0%, #4ea1f3 ${pct}%, #25282c ${pct}%, #25282c 100%)`;
-    }
-
-    function syncPresetDropdown(ipValue) {
-      const matchingOption = Array.from(elements.presetSelect.options).find(
-        (opt) => opt.value === ipValue
-      );
-      elements.presetSelect.value = matchingOption ? ipValue : "custom";
-    }
-
-    function calculate() {
-      const ipInt = parseIPv4(elements.ipInput.value);
-      const prefix = BigInt(elements.prefixSlider.value);
-
-      elements.sliderBadge.textContent = `/${prefix}`;
-      elements.routePrefix.textContent = `/${prefix}`;
-      updateSliderFill(Number(prefix));
-
-      if (ipInt === null) {
-        elements.ipInput.classList.add("invalid");
-        return;
-      }
-      elements.ipInput.classList.remove("invalid");
-
-      const hostBits = TOTAL_BITS - prefix;
-      const mask = prefix === 0n ? 0n : (MAX_INT << hostBits) & MAX_INT;
-      const wildcard = ~mask & MAX_INT;
-      const network = ipInt & mask;
-      const broadcast = network | wildcard;
-      const total = 1n << hostBits;
-
-      let usable = 0n;
-      let broadcastText = intToIPv4(broadcast);
-      let rangeText = "";
-
-      if (prefix === 32n) {
-        usable = 1n;
-        broadcastText = "None (host route)";
-        rangeText = intToIPv4(network);
-      } else if (prefix === 31n) {
-        usable = 2n;
-        broadcastText = "None (point-to-point)";
-        rangeText = `${intToIPv4(network)} – ${intToIPv4(broadcast)}`;
-      } else {
-        usable = total - 2n;
-        rangeText = `${intToIPv4(network + 1n)} – ${intToIPv4(broadcast - 1n)}`;
-      }
-
-      const netPct = ((Number(prefix) / Number(TOTAL_BITS)) * 100).toFixed(1);
-      const hostPct = ((Number(hostBits) / Number(TOTAL_BITS)) * 100).toFixed(1);
-
-      elements.usableHosts.textContent = usable.toLocaleString("en-US");
-      elements.networkBitsText.textContent = `Network ${prefix} bits (${netPct}%)`;
-      elements.hostBitsText.textContent = `Host ${hostBits} bits (${hostPct}%)`;
-      elements.networkAddr.textContent = intToIPv4(network);
-      elements.broadcastAddr.textContent = broadcastText;
-      elements.subnetMask.textContent = intToIPv4(mask);
-      elements.wildcardMask.textContent = intToIPv4(wildcard);
-      elements.usableRange.textContent = rangeText;
-      elements.totalAddresses.textContent = total.toLocaleString("en-US");
-      elements.ipScope.textContent = getIpScope(ipInt);
-
-      const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
-      const octets = binaryStr.match(/.{1,8}/g) || [];
-      elements.binaryMask.innerHTML = octets
-        .map((octet, oIdx) => {
-          const spans = octet
-            .split("")
-            .map((bit, bIdx) => {
-              const globalBitIndex = oIdx * 8 + bIdx;
-              const cls = globalBitIndex < Number(prefix) ? "bit-net" : "bit-host";
-              return `<span class="${cls}">${bit}</span>`;
-            })
-            .join("");
-          return `<div>${spans}</div>`;
-        })
-        .join("");
-    }
-
-    // Fetch the visitor's external IPv4 directly from their browser
-    async function detectVisitorIP() {
-      try {
-        const response = await fetch("https://ipify.org");
-        if (!response.ok) return;
-        const data = await response.json();
-        if (data.ip && parseIPv4(data.ip) !== null) {
-          elements.ipInput.value = data.ip;
-          syncPresetDropdown(data.ip);
-          calculate();
-    // ... end of your calculate() function ...
-      const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
-      const octets = binaryStr.match(/.{1,8}/g) || [];
-      elements.binaryMask.innerHTML = octets
-        .map((octet, oIdx) => {
-          const spans = octet
-            .split("")
-            .map((bit, bIdx) => {
-              const globalBitIndex = oIdx * 8 + bIdx;
-              const cls = globalBitIndex < Number(prefix) ? "bit-net" : "bit-host";
-              return `<span class="${cls}">${bit}</span>`;
-            })
-            .join("");
-          return `<div>${spans}</div>`;
-        })
-        .join("");
-    }
-
-    // 1. SLIP THE FUNCTION HERE (right after calculate() closes)
-    async function loadClientIP() {
-      try {
-        const res = await fetch("https://ipify.org");
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json.ip && parseIPv4(json.ip) !== null) {
-          elements.ipInput.value = json.ip;
-          syncPresetDropdown(json.ip);
-          calculate();
-        }
-      } catch (err) {
-        // Keeps 8.8.8.8 fallback if blocked by an ad-blocker or offline
-      }
-    }
-
-    // 2. Event Listeners stay right below it
-    elements.ipInput.addEventListener("input", () => {
-      syncPresetDropdown(elements.ipInput.value.trim());
-      calculate();
-    });
-
-    elements.presetSelect.addEventListener("change", (e) => {
-      if (e.target.value !== "custom") {
-        elements.ipInput.value = e.target.value;
-        calculate();
-      }
-    });
-
-    elements.prefixSlider.addEventListener("input", calculate);
-
-    // 3. CALL IT AT THE VERY BOTTOM next to calculate()
-    calculate();
-    loadClientIP();
+usableHosts: document.getElementById("usableHosts"),
+networkBitsText: document.getElementById("networkBitsText"),
+hostBitsText: document.getElementById("hostBitsText"),
+networkAddr: document.getElementById("networkAddr"),
+broadcastAddr: document.getElementById("broadcastAddr"),
+subnetMask: document.getElementById("subnetMask"),
+wildcardMask: document.getElementById("wildcardMask"),
+tierRange: document.getElementById("tierRange"),
+foldedOctet: document.getElementById("foldedOctet"),
+totalAddresses: document.getElementById("totalAddresses"),
+ipScope: document.getElementById("ipScope"),
+binaryMask: document.getElementById("binaryMask"),
+ternaryMask: document.getElementById("ternaryMask"),
+};
+function parseExtendedSegments(str) {
+const parts = str.trim().split(".");
+if (parts.length !== 4) return null;
+const nums = [];
+for (const part of parts) {
+if (!/^\d+$/.test(part)) return null;
+const n = Number(part);
+if (n < 0 || n > 999) return null;
+nums.push(n);
+}
+return nums;
+}
+function getTierCeiling(val) {
+if (val <= 255) return { max: 255, label: "0 – 255" };
+if (val <= 510) return { max: 510, label: "255 – 510" };
+if (val <= 744) return { max: 744, label: "510 – 744" };
+return { max: 999, label: "744 – 999" };
+}
+function updateSliderFill(prefix) {
+const pct = (prefix / Number(totalBits)) * 100;
+elements.prefixSlider.style.background = linear-gradient(to right, #ff7b29 0%, #ff7b29 ${pct}%, #272d31 ${pct}%, #272d31 100%);
+}
+function calculate() {
+const segments = parseExtendedSegments(elements.ipInput.value);
+const prefix = BigInt(elements.prefixSlider.value);
+elements.sliderBadge.textContent = /${prefix};
+elements.routePrefix.textContent = /${prefix};
+updateSliderFill(Number(prefix));
+if (!segments) {
+elements.ipInput.classList.add("invalid");
+return;
+}
+elements.ipInput.classList.remove("invalid");
+const maxInt = (1n << totalBits) - 1n;
+const hostBits = totalBits - prefix;
+const total = 1n << hostBits;
+const usable = total > 2n ? total - 2n : 1n;
+// Pack 4 segments (10 bits each = 40 bits)
+let packed = 0n;
+for (const seg of segments) {
+packed = (packed << 10n) | BigInt(seg);
+}
+if (totalBits === 42n) packed = packed << 2n;
+const bitMask = prefix === 0n ? 0n : (maxInt << hostBits) & maxInt;
+const netPacked = packed & bitMask;
+// Unpack 10-bit segments
+const shiftOffset = totalBits === 42n ? 2n : 0n;
+const baseNet = netPacked >> shiftOffset;
+const netSegs = [
+Number((baseNet >> 30n) & 1023n),
+Number((baseNet >> 20n) & 1023n),
+Number((baseNet >> 10n) & 1023n),
+Number(baseNet & 1023n),
+];
+// Tiered subnet mask & standard 255-wildcard preservation
+const leadTier = getTierCeiling(segments[0]);
+const ratio = Number(prefix) / Number(totalBits);
+const tieredMask = segments.map((seg) => {
+const tierMax = getTierCeiling(seg).max;
+return Math.round(tierMax * ratio);
+});
+// Standard 32-bit wildcard mask preserved from prefix proportion
+const stdPrefix = BigInt(Math.round(ratio * 32));
+const stdMask32 = stdPrefix === 0n ? 0n : (0xffffffffn << (32n - stdPrefix)) & 0xffffffffn;
+const wildcard32 = ~stdMask32 & 0xffffffffn;
+const wildcardSegs = [
+Number((wildcard32 >> 24n) & 255n),
+Number((wildcard32 >> 16n) & 255n),
+Number((wildcard32 >> 8n) & 255n),
+Number(wildcard32 & 255n),
+];
+// Ternary bitmask folding into 8-bit (0-255) octets
+const binaryStr = bitMask.toString(2).padStart(Number(totalBits), "0");
+const ternaryChars = binaryStr.split("").map((b, idx) => {
+if (b === "0") return "0";
+return idx % 3 === 0 ? "2" : "1";
+});
+// Fold ternary (treating 2 and 1 as active 1) into 4 x 8-bit octets
+const foldedBinary = ternaryChars.map((t) => (t === "2" || t === "1" ? "1" : "0")).join("");
+const foldedOctets = [0, 1, 2, 3].map((i) => {
+const slice = foldedBinary.slice(i * 10, i * 10 + 8).padEnd(8, "0");
+return parseInt(slice, 2);
+});
+const netPct = ((Number(prefix) / Number(totalBits)) * 100).toFixed(1);
+const hostPct = ((Number(hostBits) / Number(totalBits)) * 100).toFixed(1);
+elements.usableHosts.textContent = usable.toLocaleString("en-US");
+elements.totalAddresses.textContent = total.toLocaleString("en-US");
+elements.networkBitsText.textContent = Network ${prefix} bits (${netPct}%);
+elements.hostBitsText.textContent = Host ${hostBits} bits (${hostPct}%);
+elements.networkAddr.textContent = netSegs.join(".");
+elements.broadcastAddr.textContent = segments.map((s) => getTierCeiling(s).max).join(".");
+elements.subnetMask.textContent = tieredMask.join(".");
+elements.wildcardMask.textContent = wildcardSegs.join(".");
+elements.tierRange.textContent = leadTier.label;
+elements.foldedOctet.textContent = foldedOctets.join(".");
+// Render 10-bit Binary & Ternary chunks
+const binChunks = binaryStr.match(/.{1,10}/g) || [];
+elements.binaryMask.innerHTML = binChunks
+.map((chunk, cIdx) => {
+const spans = chunk.split("").map((bit, bIdx) => {
+const cls = cIdx * 10 + bIdx < Number(prefix) ? "bit-net" : "bit-host";
+return <span class="${cls}">${bit}</span>;
+}).join("");
+return <div>${spans}</div>;
+}).join("");
+const tritChunks = ternaryChars.join("").match(/.{1,10}/g) || [];
+elements.ternaryMask.innerHTML = tritChunks
+.map((chunk, cIdx) => {
+const spans = chunk.split("").map((trit, bIdx) => {
+const cls = cIdx * 10 + bIdx < Number(prefix) ? "bit-trit" : "bit-host";
+return <span class="${cls}">${trit}</span>;
+}).join("");
+return <div>${spans}</div>;
+}).join("");
+}
+function setBitMode(bits) {
+totalBits = bits;
+elements.prefixSlider.max = String(bits);
+if (BigInt(elements.prefixSlider.value) > bits) {
+elements.prefixSlider.value = String(bits);
+}
+elements.btn40.classList.toggle("active", bits === 40n);
+elements.btn42.classList.toggle("active", bits === 42n);
+calculate();
+}
+elements.btn40.addEventListener("click", () => setBitMode(40n));
+elements.btn42.addEventListener("click", () => setBitMode(42n));
+elements.ipInput.addEventListener("input", () => {
+const val = elements.ipInput.value.trim();
+const match = Array.from(elements.presetSelect.options).find((o) => o.value === val);
+elements.presetSelect.value = match ? val : "custom";
+calculate();
+});
+elements.presetSelect.addEventListener("change", (e) => {
+if (e.target.value !== "custom") {
+elements.ipInput.value = e.target.value;
+calculate();
+}
+});
+elements.prefixSlider.addEventListener("input", calculate);
+calculate();
   </script>
 </body>
 </html>
