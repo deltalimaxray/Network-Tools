@@ -475,21 +475,41 @@
           elements.ipInput.value = data.ip;
           syncPresetDropdown(data.ip);
           calculate();
-          async function loadClientIP() {
-  const res = await fetch("https://ipify.org");
-  const json = await res.json();
-  if (json.ip && parseIPv4(json.ip) !== null) {
-    elements.ipInput.value = json.ip;
-    syncPresetDropdown(json.ip);
-    calculate();
-  }
-}
+    // ... end of your calculate() function ...
+      const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
+      const octets = binaryStr.match(/.{1,8}/g) || [];
+      elements.binaryMask.innerHTML = octets
+        .map((octet, oIdx) => {
+          const spans = octet
+            .split("")
+            .map((bit, bIdx) => {
+              const globalBitIndex = oIdx * 8 + bIdx;
+              const cls = globalBitIndex < Number(prefix) ? "bit-net" : "bit-host";
+              return `<span class="${cls}">${bit}</span>`;
+            })
+            .join("");
+          return `<div>${spans}</div>`;
+        })
+        .join("");
+    }
+
+    // 1. SLIP THE FUNCTION HERE (right after calculate() closes)
+    async function loadClientIP() {
+      try {
+        const res = await fetch("https://ipify.org");
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.ip && parseIPv4(json.ip) !== null) {
+          elements.ipInput.value = json.ip;
+          syncPresetDropdown(json.ip);
+          calculate();
         }
       } catch (err) {
-        // Keeps default fallback IP (8.8.8.8) if offline or blocked
+        // Keeps 8.8.8.8 fallback if blocked by an ad-blocker or offline
       }
     }
 
+    // 2. Event Listeners stay right below it
     elements.ipInput.addEventListener("input", () => {
       syncPresetDropdown(elements.ipInput.value.trim());
       calculate();
@@ -504,9 +524,9 @@
 
     elements.prefixSlider.addEventListener("input", calculate);
 
-    // Run initial calculation and trigger browser IP lookup
+    // 3. CALL IT AT THE VERY BOTTOM next to calculate()
     calculate();
-    detectVisitorIP();
+    loadClientIP();
   </script>
 </body>
 </html>
