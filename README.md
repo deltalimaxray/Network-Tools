@@ -23,5 +23,5 @@ Standard JavaScript Number types lose precision above 2⁵³ - 1 and bitwise ope
 
 Architecture & Stack
 
-• Zero Dependencies: Pure HTML5, CSS Grid/Custom Properties, and ES2020+ JavaScript (BigInt).
+• Zero Dependencies: Pure HTML5, CSS Grid/Custom Properties, and ES2020+ JavaScript (`BigInt`).
 • Client-Side Execution: Runs entirely in the browser with no backend server required, deployable directly via GitHub Pages.
