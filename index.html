@@ -50,7 +50,6 @@
       padding: 1.25rem 1.5rem;
     }
 
-    /* Header Card */
     .header-card {
       display: flex;
       justify-content: space-between;
@@ -78,7 +77,6 @@
       font-size: 1rem;
     }
 
-    /* Controls Grid */
     .controls-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -120,7 +118,6 @@
       border-color: #ef4444;
     }
 
-    /* Slider Section */
     .slider-container {
       display: flex;
       align-items: center;
@@ -165,7 +162,6 @@
       text-align: right;
     }
 
-    /* Bit Ratio Legend */
     .bit-legend {
       display: flex;
       justify-content: space-between;
@@ -191,7 +187,6 @@
     .dot.blue { background-color: var(--accent-blue); }
     .dot.green { background-color: var(--accent-green); }
 
-    /* Details 4-Column Grid */
     .details-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -217,7 +212,6 @@
       word-break: break-word;
     }
 
-    /* Binary Netmask */
     .binary-section .title {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -245,7 +239,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top Summary Card -->
     <div class="card header-card">
       <div>
         <div class="label-muted">Usable host addresses</div>
@@ -257,7 +250,6 @@
       </div>
     </div>
 
-    <!-- IP & Preset Card -->
     <div class="card controls-grid">
       <div class="control-group">
         <label for="ipInput">IP address</label>
@@ -275,7 +267,6 @@
       </div>
     </div>
 
-    <!-- Prefix Slider Card -->
     <div class="card">
       <div class="control-group">
         <label for="prefixSlider">Prefix length</label>
@@ -286,7 +277,6 @@
       </div>
     </div>
 
-    <!-- Breakdown Card -->
     <div class="card">
       <div class="bit-legend">
         <div class="legend-item">
@@ -338,7 +328,6 @@
   </div>
 
   <script>
-    // Configuration constants (Built with BigInt for easy scaling beyond 32-bit)
     const TOTAL_BITS = 32n;
     const MAX_INT = (1n << TOTAL_BITS) - 1n;
 
@@ -376,20 +365,20 @@
 
     function intToIPv4(num) {
       return [
-Number((num >> 24n) & 255n),
-Number((num >> 16n) & 255n),
-Number((num >> 8n) & 255n),
-Number(num & 255n),
-].join(".");
-}
-function getIpScope(ipInt) {
-const firstOctet = Number((ipInt >> 24n) & 255n);
-const secondOctet = Number((ipInt >> 16n) & 255n);
-// RFC 1918 Private ranges
-if (firstOctet === 10) return "Private (RFC 1918)";
+        Number((num >> 24n) & 255n),
+        Number((num >> 16n) & 255n),
+        Number((num >> 8n) & 255n),
+        Number(num & 255n),
+      ].join(".");
+    }
+
+    function getIpScope(ipInt) {
+      const firstOctet = Number((ipInt >> 24n) & 255n);
+      const secondOctet = Number((ipInt >> 16n) & 255n);
+
+      if (firstOctet === 10) return "Private (RFC 1918)";
 if (firstOctet === 172 && secondOctet >= 16 && secondOctet <= 31) return "Private (RFC 1918)";
 if (firstOctet === 192 && secondOctet === 168) return "Private (RFC 1918)";
-// Loopback & Link-local
 if (firstOctet === 127) return "Loopback";
 if (firstOctet === 169 && secondOctet === 254) return "Link-Local";
 return "Public Internet";
@@ -415,7 +404,6 @@ const wildcard = ~mask & MAX_INT;
 const network = ipInt & mask;
 const broadcast = network | wildcard;
 const total = 1n << hostBits;
-// Usable hosts & special CIDR edge cases (/32 and /31)
 let usable = 0n;
 let broadcastText = intToIPv4(broadcast);
 let rangeText = "";
@@ -431,10 +419,8 @@ rangeText = ${intToIPv4(network)} – ${intToIPv4(broadcast)};
 usable = total - 2n;
 rangeText = ${intToIPv4(network + 1n)} – ${intToIPv4(broadcast - 1n)};
 }
-// Percentages
 const netPct = ((Number(prefix) / Number(TOTAL_BITS)) * 100).toFixed(1);
 const hostPct = ((Number(hostBits) / Number(TOTAL_BITS)) * 100).toFixed(1);
-// Update DOM
 elements.usableHosts.textContent = usable.toLocaleString("en-US");
 elements.networkBitsText.textContent = Network ${prefix} bits (${netPct}%);
 elements.hostBitsText.textContent = Host ${hostBits} bits (${hostPct}%);
@@ -445,7 +431,6 @@ elements.wildcardMask.textContent = intToIPv4(wildcard);
 elements.usableRange.textContent = rangeText;
 elements.totalAddresses.textContent = total.toLocaleString("en-US");
 elements.ipScope.textContent = getIpScope(ipInt);
-// Render Binary Netmask with distinct host bit styling
 const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
 const octets = binaryStr.match(/.{1,8}/g) || [];
 elements.binaryMask.innerHTML = octets
@@ -462,7 +447,6 @@ return <div>${spans}</div>;
 })
 .join("");
 }
-// Event Listeners
 elements.ipInput.addEventListener("input", () => {
 const val = elements.ipInput.value.trim();
 const matchingOption = Array.from(elements.presetSelect.options).find(
@@ -478,7 +462,6 @@ calculate();
 }
 });
 elements.prefixSlider.addEventListener("input", calculate);
-// Initial render
 calculate();
 </script>
 </body>
