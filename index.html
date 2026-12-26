@@ -583,27 +583,48 @@ if (parts.length !== 4) return "00 00 00 00";
 return parts.map((p) => toHexByte(Number(p) & 0xff)).join(" ");
 }
 function buildEmptyPacket() {
-const proto = elements.pktProto.value;
-const srcIpHex = ipToHexBytes(elements.pktSrcIp.value);
-const dstIpHex = ipToHexBytes(elements.pktDstIp.value);
-const srcPortHex = toHexWord(elements.pktSrcPort.value);
-const dstPortHex = toHexWord(elements.pktDstPort.value);
-const isTcp = proto === "TCP";
-const totalLen = isTcp ? "00 28" : "00 1c";
-const protoByte = isTcp ? "06" : "11";
-// 20-byte IPv4 Header
-const ipHeader = 45 00 ${totalLen} 00 01 00 00 40 ${protoByte} 00 00 ${srcIpHex} ${dstIpHex};
+  const mode = elements.pktProto.value;
+  const srcIpHex = ipToHexBytes(elements.pktSrcIp.value);
+  const dstIpHex = ipToHexBytes(elements.pktDstIp.value);
+  const srcPortHex = toHexWord(elements.pktSrcPort.value);
+  const dstPortHex = toHexWord(elements.pktDstPort.value);
+
+  // Standard TCP/UDP single-header modes
+  if (mode === "TCP" || mode === "UDP") {
+    const isTcp = mode === "TCP";
+    const totalLen = isTcp ? "00 28" : "00 1c";
+    const protoByte = isTcp ? "06" : "11";
+    const ipHeader = `45 00 ${totalLen} 00 01 00 00 40 ${protoByte} 00 00 ${srcIpHex} ${dstIpHex}`;
+    
 // Transport Header (20B TCP SYN or 8B UDP, 0B Payload)
 const transportHeader = isTcp
-? ${srcPortHex} ${dstPortHex} 00 00 00 00 00 00 00 00 50 02 ff ff 00 00 00 00
-: ${srcPortHex} ${dstPortHex} 00 08 00 00;
-elements.packetSizeBadge.textContent = isTcp
-? "Empty TCP (40B Header / 0B Payload)"
-: "Empty UDP (28B Header / 0B Payload)";
-elements.packetSummaryLabel.textContent = isTcp
-? "5-Tuple Header Hex Preview (20B IPv4 + 20B TCP SYN, 0B Data)"
-: "5-Tuple Header Hex Preview (20B IPv4 + 8B UDP, 0B Data)";
-elements.packetHexOutput.textContent = ${ipHeader} | ${transportHeader};
+      ? `${srcPortHex} ${dstPortHex} 00 00 00 00 00 00 00 00 50 02 ff ff 00 00 00 00`
+      : `${srcPortHex} ${dstPortHex} 00 08 00 00`;
+
+    elements.packetSizeBadge.textContent = isTcp
+      ? "Empty TCP (40B Header / 0B Payload)"
+      : "Empty UDP (28B Header / 0B Payload)";
+    elements.packetSummaryLabel.textContent = isTcp
+      ? "5-Tuple Header Hex Preview (20B IPv4 + 20B TCP SYN, 0B Data)"
+      : "5-Tuple Header Hex Preview (20B IPv4 + 8B UDP, 0B Data)";
+    elements.packetHexOutput.textContent = `${ipHeader} | ${transportHeader}`;
+    return;
+  }
+
+  // Nested IP-in-IP modes (20B Outer IP + 20B Inner IP + 8B Empty UDP = 48B total)
+  const outerVer = mode === "4in5" ? "55" : "45";
+  const innerVer = mode === "5in4" ? "55" : "45";
+
+  // Outer header: Total Length 48 bytes (0x0030), Protocol 4 (0x04 = IP-in-IP)
+  const outerHeader = `${outerVer} 00 00 30 00 01 00 00 40 04 00 00 ${srcIpHex} ${dstIpHex}`;
+  // Inner header: Total Length 28 bytes (0x001c), Protocol 17 (0x11 = UDP)
+  const innerHeader = `${innerVer} 00 00 1c 00 02 00 00 40 11 00 00 7f 00 00 01 7f 00 00 01`;
+  // Inner empty 8-byte UDP header
+  const innerUdp = `${srcPortHex} ${dstPortHex} 00 08 00 00`;
+
+  elements.packetSizeBadge.textContent = `${mode.toUpperCase()} Encap (48B Nested Header / 0B Payload)`;
+  elements.packetSummaryLabel.textContent = `Nested IP-in-IP Hex (${outerVer === "55" ? "IPv5" : "IPv4"} Outer -> ${innerVer === "55" ? "IPv5" : "IPv4"} Inner -> Loopback)`;
+  elements.packetHexOutput.textContent = `${outerHeader} | ${innerHeader} | ${innerUdp}`;
 }
 function setBitMode(bits) {
 totalBits = bits;
