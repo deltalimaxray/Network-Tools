@@ -6,15 +6,15 @@
   <title>IPv4 Subnet Calculator</title>
   <!--- Android A.I. (Google) --->
   <style>
-    :root {
-      --bg-body: #141517;
-      --bg-card: #1c1e21;
-      --bg-input: #25282c;
-      --border-color: #2f3338;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --accent-blue: #4ea1f3;
-      --accent-green: #22c55e;
+:root {
+  --bg-body: #15191b;
+  --bg-card: #1e2326;
+  --bg-input: #272d31;
+  --border-color: #32393e;
+  --text-main: #edf1f4;
+  --text-muted: #93a0a8;
+  --accent-orange: #ff7b29;
+  --accent-green: #64c855;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     }
@@ -475,6 +475,15 @@
           elements.ipInput.value = data.ip;
           syncPresetDropdown(data.ip);
           calculate();
+          async function loadClientIP() {
+  const res = await fetch("https://ipify.org");
+  const json = await res.json();
+  if (json.ip && parseIPv4(json.ip) !== null) {
+    elements.ipInput.value = json.ip;
+    syncPresetDropdown(json.ip);
+    calculate();
+  }
+}
         }
       } catch (err) {
         // Keeps default fallback IP (8.8.8.8) if offline or blocked
