@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Custom Wide-Bit & Ternary Subnet Sandbox</title>
-    <!--- Android A.I. (Google) --->
+  <title>Custom Wide-Bit & Packet Sandbox</title>
+  <!--- Android A.I. (Google) --->
   <style>
     :root {
       --bg-body: #15191b;
@@ -99,29 +99,38 @@
       gap: 1.25rem;
     }
 
-    @media (max-width: 600px) {
+    .packet-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 650px) {
       .controls-grid { grid-template-columns: 1fr; }
+      .packet-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .control-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 500;
-      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
     }
 
-    input[type="text"], select {
+    input[type="text"], input[type="number"], select {
       width: 100%;
       background-color: var(--bg-input);
       border: 1px solid var(--border-color);
       color: var(--text-main);
-      padding: 0.65rem 0.85rem;
+      padding: 0.55rem 0.75rem;
       border-radius: 6px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       outline: none;
     }
 
-    input[type="text"]:focus, select:focus { border-color: var(--accent-orange); }
+    input:focus, select:focus { border-color: var(--accent-orange); }
     input.invalid { border-color: #ef4444; }
 
     .slider-container {
@@ -139,6 +148,7 @@
       background: var(--bg-input);
       border-radius: 999px;
       outline: none;
+      cursor: pointer;
     }
 
     input[type="range"]::-webkit-slider-thumb {
@@ -149,6 +159,15 @@
       border-radius: 50%;
       background: #ffffff;
       cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      border: none;
     }
 
     .prefix-badge {
@@ -211,11 +230,47 @@
 
     .mono-stream {
       font-family: var(--font-mono);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       letter-spacing: 0.04em;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.65rem;
+    }
+
+    .hex-dump {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-green);
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .badge-tag {
+      font-size: 0.75rem;
+      background: var(--bg-input);
+      color: var(--accent-orange);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      font-weight: 600;
     }
 
     .bit-net { color: var(--text-main); }
@@ -225,9 +280,10 @@
 </head>
 <body>
   <div class="container">
+    <!-- Summary Header -->
     <div class="card header-card">
       <div>
-        <div class="label-muted">Usable host addresses (256⁵ / 42-bit)</div>
+        <div class="label-muted">Usable host addresses</div>
         <div class="hero-value" id="usableHosts">1,099,511,627,774</div>
         <div class="mode-switch">
           <button class="mode-btn active" id="btn40" type="button">40-Bit (256⁵ = 1.1T)</button>
@@ -240,6 +296,7 @@
       </div>
     </div>
 
+    <!-- IP & Preset Controls -->
     <div class="card controls-grid">
       <div class="control-group">
         <label for="ipInput">Extended address (0–999 per segment)</label>
@@ -258,6 +315,7 @@
       </div>
     </div>
 
+    <!-- Prefix Slider -->
     <div class="card">
       <div class="control-group">
         <label for="prefixSlider">Prefix length</label>
@@ -268,6 +326,7 @@
       </div>
     </div>
 
+    <!-- Subnet Breakdown Card -->
     <div class="card">
       <div class="bit-legend">
         <div class="legend-item">
@@ -280,7 +339,6 @@
         </div>
       </div>
 
-      <!-- Row 1 & Row 2 aligned: Total Addresses under Subnet Mask, Scope under Wildcard -->
       <div class="details-grid">
         <div class="detail-item">
           <div class="title">Network address</div>
@@ -323,24 +381,62 @@
           <div class="mono-stream" id="binaryMask"></div>
         </div>
         <div class="matrix-row">
-          <div class="title">Ternary folded mask (2 & 1 -> active 1, folded to 255-octet)</div>
+          <div class="title">Ternary folded mask (2 &amp; 1 -&gt; active 1, folded to 255-octet)</div>
           <div class="mono-stream" id="ternaryMask"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- Empty TCP & UDP Packet Constructor Card -->
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Empty TCP / UDP Packet Constructor (5-Tuple)</div>
+        <span class="badge-tag" id="packetSizeBadge">Empty TCP (40B Header / 0B Payload)</span>
+      </div>
+
+      <div class="packet-grid">
+        <div class="control-group">
+          <label for="pktProto">1. Protocol</label>
+          <select id="pktProto">
+            <option value="TCP" selected>TCP (Proto 6)</option>
+            <option value="UDP">UDP (Proto 17)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="pktSrcIp">2. Source IP</label>
+          <input type="text" id="pktSrcIp" value="192.168.1.10" spellcheck="false" />
+        </div>
+        <div class="control-group">
+          <label for="pktSrcPort">3. Src Port</label>
+          <input type="number" id="pktSrcPort" value="54321" min="0" max="65535" />
+        </div>
+        <div class="control-group">
+          <label for="pktDstIp">4. Dest IP</label>
+          <input type="text" id="pktDstIp" value="8.8.8.8" spellcheck="false" />
+        </div>
+        <div class="control-group">
+          <label for="pktDstPort">5. Dst Port</label>
+          <input type="number" id="pktDstPort" value="443" min="0" max="65535" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label id="packetSummaryLabel">5-Tuple Header Hex Preview (20B IPv4 + 20B TCP SYN, 0B Data)</label>
+        <div class="hex-dump" id="packetHexOutput"></div>
       </div>
     </div>
   </div>
 
   <script>
     let totalBits = 40n;
-
-    const elements = {
-      btn40: document.getElementById("btn40"),
-      btn42: document.getElementById("btn42"),
-      ipInput: document.getElementById("ipInput"),
-      presetSelect: document.getElementById("presetSelect"),
-      prefixSlider: document.getElementById("prefixSlider"),
-      sliderBadge: document.getElementById("sliderBadge"),
-      routePrefix: document.getElementById("routePrefix"),
+const elements = {
+btn40: document.getElementById("btn40"),
+btn42: document.getElementById("btn42"),
+ipInput: document.getElementById("ipInput"),
+presetSelect: document.getElementById("presetSelect"),
+prefixSlider: document.getElementById("prefixSlider"),
+sliderBadge: document.getElementById("sliderBadge"),
+routePrefix: document.getElementById("routePrefix"),
 usableHosts: document.getElementById("usableHosts"),
 networkBitsText: document.getElementById("networkBitsText"),
 hostBitsText: document.getElementById("hostBitsText"),
@@ -354,11 +450,19 @@ totalAddresses: document.getElementById("totalAddresses"),
 ipScope: document.getElementById("ipScope"),
 binaryMask: document.getElementById("binaryMask"),
 ternaryMask: document.getElementById("ternaryMask"),
+pktProto: document.getElementById("pktProto"),
+pktSrcIp: document.getElementById("pktSrcIp"),
+pktSrcPort: document.getElementById("pktSrcPort"),
+pktDstIp: document.getElementById("pktDstIp"),
+pktDstPort: document.getElementById("pktDstPort"),
+packetSizeBadge: document.getElementById("packetSizeBadge"),
+packetSummaryLabel: document.getElementById("packetSummaryLabel"),
+packetHexOutput: document.getElementById("packetHexOutput"),
 };
 function parseExtendedSegments(str) {
 const parts = str.trim().split(".");
 if (parts.length !== 4) return null;
-const nums = [];
+const nums = new Array();
 for (const part of parts) {
 if (!/^\d+$/.test(part)) return null;
 const n = Number(part);
@@ -392,7 +496,6 @@ const maxInt = (1n << totalBits) - 1n;
 const hostBits = totalBits - prefix;
 const total = 1n << hostBits;
 const usable = total > 2n ? total - 2n : 1n;
-// Pack 4 segments (10 bits each = 40 bits)
 let packed = 0n;
 for (const seg of segments) {
 packed = (packed << 10n) | BigInt(seg);
@@ -400,41 +503,36 @@ packed = (packed << 10n) | BigInt(seg);
 if (totalBits === 42n) packed = packed << 2n;
 const bitMask = prefix === 0n ? 0n : (maxInt << hostBits) & maxInt;
 const netPacked = packed & bitMask;
-// Unpack 10-bit segments
 const shiftOffset = totalBits === 42n ? 2n : 0n;
 const baseNet = netPacked >> shiftOffset;
-const netSegs = [
+const netSegs = new Array(
 Number((baseNet >> 30n) & 1023n),
 Number((baseNet >> 20n) & 1023n),
 Number((baseNet >> 10n) & 1023n),
-Number(baseNet & 1023n),
-];
-// Tiered subnet mask & standard 255-wildcard preservation
-const leadTier = getTierCeiling(segments[0]);
+Number(baseNet & 1023n)
+);
+const leadTier = getTierCeiling(segments.at(0));
 const ratio = Number(prefix) / Number(totalBits);
 const tieredMask = segments.map((seg) => {
 const tierMax = getTierCeiling(seg).max;
 return Math.round(tierMax * ratio);
 });
-// Standard 32-bit wildcard mask preserved from prefix proportion
 const stdPrefix = BigInt(Math.round(ratio * 32));
 const stdMask32 = stdPrefix === 0n ? 0n : (0xffffffffn << (32n - stdPrefix)) & 0xffffffffn;
 const wildcard32 = ~stdMask32 & 0xffffffffn;
-const wildcardSegs = [
+const wildcardSegs = new Array(
 Number((wildcard32 >> 24n) & 255n),
 Number((wildcard32 >> 16n) & 255n),
 Number((wildcard32 >> 8n) & 255n),
-Number(wildcard32 & 255n),
-];
-// Ternary bitmask folding into 8-bit (0-255) octets
+Number(wildcard32 & 255n)
+);
 const binaryStr = bitMask.toString(2).padStart(Number(totalBits), "0");
 const ternaryChars = binaryStr.split("").map((b, idx) => {
 if (b === "0") return "0";
 return idx % 3 === 0 ? "2" : "1";
 });
-// Fold ternary (treating 2 and 1 as active 1) into 4 x 8-bit octets
 const foldedBinary = ternaryChars.map((t) => (t === "2" || t === "1" ? "1" : "0")).join("");
-const foldedOctets = [0, 1, 2, 3].map((i) => {
+const foldedOctets = new Array(0, 1, 2, 3).map((i) => {
 const slice = foldedBinary.slice(i * 10, i * 10 + 8).padEnd(8, "0");
 return parseInt(slice, 2);
 });
@@ -450,8 +548,7 @@ elements.subnetMask.textContent = tieredMask.join(".");
 elements.wildcardMask.textContent = wildcardSegs.join(".");
 elements.tierRange.textContent = leadTier.label;
 elements.foldedOctet.textContent = foldedOctets.join(".");
-// Render 10-bit Binary & Ternary chunks
-const binChunks = binaryStr.match(/.{1,10}/g) || [];
+const binChunks = binaryStr.match(/.{1,10}/g) || new Array();
 elements.binaryMask.innerHTML = binChunks
 .map((chunk, cIdx) => {
 const spans = chunk.split("").map((bit, bIdx) => {
@@ -460,7 +557,7 @@ return <span class="${cls}">${bit}</span>;
 }).join("");
 return <div>${spans}</div>;
 }).join("");
-const tritChunks = ternaryChars.join("").match(/.{1,10}/g) || [];
+const tritChunks = ternaryChars.join("").match(/.{1,10}/g) || new Array();
 elements.ternaryMask.innerHTML = tritChunks
 .map((chunk, cIdx) => {
 const spans = chunk.split("").map((trit, bIdx) => {
@@ -469,6 +566,41 @@ return <span class="${cls}">${trit}</span>;
 }).join("");
 return <div>${spans}</div>;
 }).join("");
+}
+function toHexByte(num) {
+return Math.max(0, Math.min(255, Number(num) || 0)).toString(16).padStart(2, "0");
+}
+function toHexWord(num) {
+const clamped = Math.max(0, Math.min(65535, Number(num) || 0));
+return toHexByte((clamped >> 8) & 0xff) + " " + toHexByte(clamped & 0xff);
+}
+function ipToHexBytes(ipStr) {
+const parts = ipStr.trim().split(".");
+if (parts.length !== 4) return "00 00 00 00";
+return parts.map((p) => toHexByte(Number(p) & 0xff)).join(" ");
+}
+function buildEmptyPacket() {
+const proto = elements.pktProto.value;
+const srcIpHex = ipToHexBytes(elements.pktSrcIp.value);
+const dstIpHex = ipToHexBytes(elements.pktDstIp.value);
+const srcPortHex = toHexWord(elements.pktSrcPort.value);
+const dstPortHex = toHexWord(elements.pktDstPort.value);
+const isTcp = proto === "TCP";
+const totalLen = isTcp ? "00 28" : "00 1c";
+const protoByte = isTcp ? "06" : "11";
+// 20-byte IPv4 Header
+const ipHeader = 45 00 ${totalLen} 00 01 00 00 40 ${protoByte} 00 00 ${srcIpHex} ${dstIpHex};
+// Transport Header (20B TCP SYN or 8B UDP, 0B Payload)
+const transportHeader = isTcp
+? ${srcPortHex} ${dstPortHex} 00 00 00 00 00 00 00 00 50 02 ff ff 00 00 00 00
+: ${srcPortHex} ${dstPortHex} 00 08 00 00;
+elements.packetSizeBadge.textContent = isTcp
+? "Empty TCP (40B Header / 0B Payload)"
+: "Empty UDP (28B Header / 0B Payload)";
+elements.packetSummaryLabel.textContent = isTcp
+? "5-Tuple Header Hex Preview (20B IPv4 + 20B TCP SYN, 0B Data)"
+: "5-Tuple Header Hex Preview (20B IPv4 + 8B UDP, 0B Data)";
+elements.packetHexOutput.textContent = ${ipHeader} | ${transportHeader};
 }
 function setBitMode(bits) {
 totalBits = bits;
@@ -495,7 +627,12 @@ calculate();
 }
 });
 elements.prefixSlider.addEventListener("input", calculate);
+[elements.pktProto, elements.pktSrcIp, elements.pktSrcPort, elements.pktDstIp, elements.pktDstPort].forEach((el) => {
+el.addEventListener("input", buildEmptyPacket);
+el.addEventListener("change", buildEmptyPacket);
+});
 calculate();
+buildEmptyPacket();  
   </script>
 </body>
 </html>
