@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPv4 vs. EFM (14+3 Channel Bit) Visualizer</title>
+  <style>
+    :root {
+      --bg-body: #15191b;
+      --bg-card: #1e2326;
+      --bg-input: #272d31;
+      --border-color: #32393e;
+      --text-main: #edf1f4;
+      --text-muted: #93a0a8;
+      --accent-orange: #ff7b29;
+      --accent-green: #64c855;
+      --accent-blue: #4ea1f3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title-main { font-size: 1.1rem; font-weight: 700; }
+
+    .badge {
+      font-size: 0.78rem;
+      background: var(--bg-input);
+      color: var(--accent-orange);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.65rem;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent-orange); }
+    input.invalid { border-color: #ef4444; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .stat-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; }
+
+    .octet-row {
+      background: #14181a;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.75rem;
+      font-family: var(--font-mono);
+    }
+
+    .octet-row:last-child { margin-bottom: 0; }
+
+    .octet-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .bit-groups {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      padding: 0.3rem 0.6rem;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+    }
+
+    .c-orange { color: var(--accent-orange); font-weight: 600; }
+    .c-blue { color: var(--accent-blue); font-weight: 600; }
+    .c-green { color: var(--accent-green); font-weight: 600; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">Raw 8-Bit IPv4 vs. EFM (14 + 3 Channel Bit) Visualizer</div>
+        <span class="badge">32-Bit Data vs. 68-Bit Channel</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="ipInput">IPv4 Address (0–255 per octet)</label>
+          <input type="text" id="ipInput" value="100.100.100.100" spellcheck="false" />
+        </div>
+        <div>
+          <label for="presetSelect">Quick Test Presets</label>
+          <select id="presetSelect">
+            <option value="100.100.100.100" selected>100.100.100.100 (0x64 Repeated)</option>
+            <option value="1.1.1.1">001.001.001.001 (0x01 Low Density)</option>
+            <option value="192.168.1.1">192.168.1.1 (Standard LAN)</option>
+            <option value="255.255.255.255">255.255.255.255 (All Ones)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="stat-box">
+          <div class="stat-label">Raw Packed IPv4</div>
+          <div class="stat-val c-orange" id="rawSummary">32 bits (4 Bytes)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">EFM Channel Stream</div>
+          <div class="stat-val c-blue" id="efmSummary">68 bits (4 × 17-bit frames)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Zero-Padded ASCII Text</div>
+          <div class="stat-val c-green" id="asciiSummary">120 bits (15 Bytes)</div>
+        </div>
+      </div>
+
+      <div id="rowsContainer"></div>
+
+      <div class="legend-bar">
+        <span><strong class="c-orange">8-Bit Octet:</strong> Network data byte (0–255)</span>
+        <span><strong class="c-blue">14-Bit EFM Symbol:</strong> RLL(2,10) channel codeword (min 2, max 10 zeros between 1s)</span>
+        <span><strong class="c-green">3 Merging Bits:</strong> Spacer bits preventing RLL run-length violations between symbols</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ipInput = document.getElementById("ipInput");
+    const presetSelect = document.getElementById("presetSelect");
+    const rowsContainer = document.getElementById("rowsContainer");
+
+    // Generate all 256 valid 14-bit RLL(2,10) EFM codewords deterministically
+    function buildEfmTable() {
+      const valid = new Array();
+      for (let i = 0; i < 16384; i++) {
+        const bin = i.toString(2).padStart(14, "0");
+        // Rule: every '1' must be separated by at least two '0's and at most ten '0's
+        if (/10?1/.test(bin)) continue;
+        if (/00000000000/.test(bin)) continue;
+        // Keep edge zeros reasonable so 3 merging bits can always bridge cleanly
+        if (bin.startsWith("000000000") || bin.endsWith("000000000")) continue;
+        valid.push(bin);
+        if (valid.length === 256) break;
+      }
+      return valid;
+    }
+
+    const EFM_TABLE = buildEfmTable();
+
+    function chooseMergingBits(prevSymbol, nextSymbol) {
+      const candidates = new Array("000", "001", "010", "100");
+      for (let i = 0; i < candidates.length; i++) {
+        const m = candidates.at(i);
+        const joined = prevSymbol.slice(-4) + m + nextSymbol.slice(0, 4);
+        if (!/10?1/.test(joined) && !/00000000000/.test(joined)) {
+          return m;
+        }
+      }
+      return "000";
+    }
+
+    function parseOctets(str) {
+      const parts = str.trim().split(".");
+      if (parts.length !== 4) return null;
+      const nums = new Array();
+      for (let i = 0; i < 4; i++) {
+        if (!/^\d+$/.test(parts[i])) return null;
+        const val = Number(parts[i]);
+        if (val < 0 || val > 255) return null;
+        nums.push(val);
+      }
+      return nums;
+    }
+
+    function render() {
+      const octets = parseOctets(ipInput.value);
+      if (!octets) {
+        ipInput.classList.add("invalid");
+        return;
+      }
+      ipInput.classList.remove("invalid");
+
+      rowsContainer.innerHTML = "";
+
+      for (let i = 0; i < 4; i++) {
+        const val = octets.at(i);
+        const bin8 = val.toString(2).padStart(8, "0");
+        const hexStr = "0x" + val.toString(16).toUpperCase().padStart(2, "0");
+        const paddedDec = String(val).padStart(3, "0");
+        const efm14 = EFM_TABLE.at(val) || "00100100100100";
+        const nextVal = octets.at((i + 1) % 4);
+        const nextEfm = EFM_TABLE.at(nextVal) || "00100100100100";
+        const merge3 = chooseMergingBits(efm14, nextEfm);
+
+        const card = document.createElement("div");
+        card.className = "octet-row";
+        card.innerHTML =
+          '<div class="octet-top">' +
+            '<span>Octet ' + (i + 1) + ' • Display: <strong>' + paddedDec + '</strong> • Hex: <strong>' + hexStr + '</strong></span>' +
+            '<span>8 data bits → 17 channel bits</span>' +
+          '</div>' +
+          '<div class="bit-groups">' +
+            '<span class="pill c-orange" title="8-bit network byte">' + bin8 + '</span>' +
+            '<span>→</span>' +
+            '<span class="pill c-blue" title="14-bit EFM symbol">' + efm14 + '</span>' +
+            '<span>+</span>' +
+            '<span class="pill c-green" title="3 merging bits">' + merge3 + '</span>' +
+          '</div>';
+
+        rowsContainer.appendChild(card);
+      }
+    }
+
+    ipInput.addEventListener("input", render);
+    presetSelect.addEventListener("change", () => {
+      ipInput.value = presetSelect.value;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
