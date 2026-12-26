@@ -317,13 +317,14 @@
       const ipv4Octets = segs.map((s) => s & 255);
       const netId = ipv4Octets.map((oct, idx) => oct & maskOctets[idx]);
 const tierMasked = segs.map((s, idx) => (maskOctets[idx] === 255 ? s : s & maskOctets[idx]));
-quizTarget.textContent = segs.join(".") + " /" + cidr;
-quizTierMask.textContent = tierMasked.join(".");
-quizNetId.textContent = netId.join(".");
-}
-newChallengeBtn.addEventListener("click", generateChallenge);
-renderStep(false);
-generateChallenge();
-</script>
+      quizTarget.textContent = segs.join(".") + " /" + cidr;
+      quizTierMask.textContent = tierMasked.join(".");
+      quizNetId.textContent = netId.join(".");
+    }
+
+    newChallengeBtn.addEventListener("click", generateChallenge);
+    renderStep(false);
+    generateChallenge();
+  </script>
 </body>
 </html>
