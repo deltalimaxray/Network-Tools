@@ -266,7 +266,7 @@
       const ipv4Segs = segs.map((s) => s & 255);
       const extStr = segs.join(".");
       const ipv4Str = ipv4Segs.join(".");
-      const tierStr = getTierName(segs[0]);
+      const tierStr = getTierName(Math.max(...segs));
 
       curExt.textContent = extStr;
       curIpv4.textContent = ipv4Str;
