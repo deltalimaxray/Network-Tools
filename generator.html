@@ -178,11 +178,13 @@
       </div>
 
       <div class="log-box" id="sweepLog">Ready. Press "Start Sweep" or "Single Step" to sample across 0.0.0.0 – 999.999.999.999...</div>
-      <div class="stat-box">
-  <div class="stat-label">Elapsed Time / Blocks Sampled</div>
-  <div class="stat-val" id="sweepTimer">0.0s (0 blocks)</div>
-  <button id="exportJsonBtn" type="button">Export JSON</button>
-</div>
+        <div class="stat-box" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+        <div>
+          <div class="stat-label">Elapsed Time / Blocks Sampled</div>
+          <div class="stat-val" id="sweepTimer">0.0s (0 blocks)</div>
+        </div>
+        <button id="exportJsonBtn" type="button">Export JSON</button>
+      </div>
     </div>
     
     <!-- Subnet Masking Practice Trainer -->
