@@ -22,3 +22,6 @@ Key Features
 
 • **Zero Dependencies**: Built with pure HTML5, CSS Grid, and ES2020+ JavaScript (`BigInt`).
 • **Static Hosting**: Runs completely client-side in any modern web browser via GitHub Pages.
+
+<a href="https://deltalimaxray.github.io/Network-Tools/">main (index)</a>
+<a href="https://deltalimaxray.github.io/Network-Tools/calculator.html">calculator</a>
