@@ -297,13 +297,13 @@
     const newChallengeBtn = document.getElementById("newChallengeBtn");
 
     function generateChallenge() {
-      const tiers =;
-      const prefixes =;
-      const segs = [0, 1, 2, 3].map(() => {
-        const cap = tiers[Math.floor(Math.random() * tiers.length)];
+      const tiers = new Array(255, 510, 744, 999);
+      const prefixes = new Array(8, 16, 24, 28);
+      const segs = new Array(0, 1, 2, 3).map(() => {
+        const cap = tiers.at(Math.floor(Math.random() * tiers.length));
         return Math.floor(Math.random() * (cap + 1));
       });
-      const cidr = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const cidr = prefixes.at(Math.floor(Math.random() * prefixes.length));
 
       // Standard 32-bit mask applied to modulo-256 octets
       const mask32 = (0xffffffff << (32 - cidr)) >>> 0;
