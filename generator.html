@@ -178,10 +178,10 @@
       </div>
 
       <div class="log-box" id="sweepLog">Ready. Press "Start Sweep" or "Single Step" to sample across 0.0.0.0 – 999.999.999.999...</div>
-        <div class="stat-box" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+      <div class="stat-box" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
         <div>
-          <div class="stat-label">Elapsed Time / Blocks Sampled</div>
-          <div class="stat-val" id="sweepTimer">0.0s (0 blocks)</div>
+          <div class="stat-label">Elapsed • ETA Remaining • Blocks Sampled</div>
+          <div class="stat-val" id="sweepTimer">0.0s • ETA: -- • 0 blocks (0.00%)</div>
         </div>
         <button id="exportJsonBtn" type="button">Export JSON</button>
       </div>
@@ -219,6 +219,7 @@
     let startTime = 0;
     let blocksSampled = 0;
     const sampledRecords = new Array();
+    const MAX_MEMORY_LOGS = 50000; // Stores up to 50,000 full steps in memory without crashing the tab
 
     const curExt = document.getElementById("curExt");
     const curIpv4 = document.getElementById("curIpv4");
@@ -236,6 +237,16 @@
       return "Tier 4 (744–999)";
     }
 
+    function formatDuration(totalSecs) {
+      if (!isFinite(totalSecs) || totalSecs < 0) return "--";
+      if (totalSecs < 60) return totalSecs.toFixed(1) + "s";
+      const mins = Math.floor(totalSecs / 60);
+      const secs = Math.floor(totalSecs % 60);
+      if (mins < 60) return mins + "m " + secs + "s";
+      const hrs = Math.floor(mins / 60);
+      return hrs + "h " + (mins % 60) + "m";
+    }
+    
     function decodeDecimalSpace(n) {
       const d = Number(n % 1000n);
       const c = Number((n / 1000n) % 1000n);
@@ -244,21 +255,42 @@
       return [a, b, c, d];
     }
 
+    function updateTelemetry() {
+      if (!startTime) {
+        document.getElementById("sweepTimer").textContent = "0.0s • ETA: -- • 0 blocks (0.00%)";
+        return;
+      }
+      const elapsedSec = (performance.now() - startTime) / 1000;
+      const pct = ((Number(counter) / Number(MAX_SPACE)) * 100).toFixed(4);
+
+      // Calculate ETA based on actual address steps covered per second
+      const stepsPerSec = elapsedSec > 0 ? Number(counter) / elapsedSec : 0;
+      const remainingSteps = Number(MAX_SPACE - counter);
+      const etaSec = stepsPerSec > 0 ? remainingSteps / stepsPerSec : Infinity;
+
+      document.getElementById("sweepTimer").textContent =
+        formatDuration(elapsedSec) + " • ETA: " + formatDuration(etaSec) + " • " + blocksSampled.toLocaleString("en-US") + " blocks (" + pct + "%)";
+    }
+    
         function formatElapsed() {
       if (!startTime) return "0.0s";
       return ((performance.now() - startTime) / 1000).toFixed(1) + "s";
     }
 
-    function recordSample(extStr, ipv4Str, tierStr) {
+    function recordSample(extStr, ipv4Str, tierStr, entryText) {
       blocksSampled += 1;
-      document.getElementById("sweepTimer").textContent = formatElapsed() + " (" + blocksSampled + " blocks)";
+      updateTelemetry();
       sampledRecords.push({
         blockIndex: blocksSampled,
+        counterValue: counter.toString(),
         extendedAddress: extStr,
         reducedIpv4: ipv4Str,
-        tier: tierStr
+        tier: tierStr,
+        logLine: entryText
       });
-      if (sampledRecords.length > 500) sampledRecords.shift();
+      if (sampledRecords.length > MAX_MEMORY_LOGS) {
+        sampledRecords.shift();
+      }
     }
     
     function renderStep(logLine) {
@@ -273,11 +305,14 @@
       curTier.textContent = tierStr;
 
       if (logLine) {
+        const entryText = "[" + blocksSampled + " | 0x" + counter.toString(16).padStart(10, "0") + "] " + extStr + "  ==>  IPv4/ST-II: " + ipv4Str + " (" + tierStr + ")";
+        recordSample(extStr, ipv4Str, tierStr, entryText);
+
+        // Keep DOM light (last 200 visible rows) while full history stays in sampledRecords
         const line = document.createElement("div");
-        line.textContent = "[0x" + counter.toString(16).padStart(10, "0") + "] " + extStr + "  ==>  IPv4/ST-II: " + ipv4Str + " (" + tierStr + ")";
+        line.textContent = entryText;
         sweepLog.prepend(line);
-        recordSample(extStr, ipv4Str, tierStr);
-        if (sweepLog.children.length > 40) {
+        if (sweepLog.children.length > 200) {
           sweepLog.removeChild(sweepLog.lastChild);
         }
       }
