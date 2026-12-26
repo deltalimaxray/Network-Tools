@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPv4 Subnet Calculator</title>
+  <!--- Android A.I. (Google) --->
+  <style>
+    :root {
+      --bg-body: #141517;
+      --bg-card: #1c1e21;
+      --bg-input: #25282c;
+      --border-color: #2f3338;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-blue: #4ea1f3;
+      --accent-green: #22c55e;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    /* Header Card */
+    .header-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .label-muted {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .route-prefix {
+      text-align: right;
+    }
+
+    .route-prefix .val {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    input.invalid {
+      border-color: #ef4444;
+    }
+
+    /* Slider Section */
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .prefix-badge {
+      font-weight: 600;
+      min-width: 2.5rem;
+      text-align: right;
+    }
+
+    /* Bit Ratio Legend */
+    .bit-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.blue { background-color: var(--accent-blue); }
+    .dot.green { background-color: var(--accent-green); }
+
+    /* Details 4-Column Grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 650px) {
+      .details-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .detail-item .title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .detail-item .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    /* Binary Netmask */
+    .binary-section .title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .binary-octets {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .bit-net {
+      color: var(--text-main);
+    }
+
+    .bit-host {
+      color: var(--text-muted);
+      opacity: 0.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Summary Card -->
+    <div class="card header-card">
+      <div>
+        <div class="label-muted">Usable host addresses</div>
+        <div class="hero-value" id="usableHosts">1</div>
+      </div>
+      <div class="route-prefix">
+        <div class="label-muted">Route prefix</div>
+        <div class="val" id="routePrefix">/32</div>
+      </div>
+    </div>
+
+    <!-- IP & Preset Card -->
+    <div class="card controls-grid">
+      <div class="control-group">
+        <label for="ipInput">IP address</label>
+        <input type="text" id="ipInput" value="8.8.8.8" spellcheck="false" />
+      </div>
+      <div class="control-group">
+        <label for="presetSelect">IP preset</label>
+        <select id="presetSelect">
+          <option value="custom">Custom</option>
+          <option value="192.168.1.1">192.168.1.1 (Home / LAN)</option>
+          <option value="10.0.0.1">10.0.0.1 (Enterprise)</option>
+          <option value="172.16.0.1">172.16.0.1 (Data center)</option>
+          <option value="8.8.8.8" selected>8.8.8.8 (Public Internet)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Prefix Slider Card -->
+    <div class="card">
+      <div class="control-group">
+        <label for="prefixSlider">Prefix length</label>
+        <div class="slider-container">
+          <input type="range" id="prefixSlider" min="0" max="32" value="32" />
+          <span class="prefix-badge" id="sliderBadge">/32</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Breakdown Card -->
+    <div class="card">
+      <div class="bit-legend">
+        <div class="legend-item">
+          <span class="dot blue"></span>
+          <span id="networkBitsText">Network 32 bits (100.0%)</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot green"></span>
+          <span id="hostBitsText">Host 0 bits (0.0%)</span>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <div class="title">Network address</div>
+          <div class="value" id="networkAddr">8.8.8.8</div>
+        </div>
+        <div class="detail-item">
+          <div class="title">Broadcast address</div>
+          <div class="value" id="broadcastAddr">None (host route)</div>
+        </div>
+        <div class="detail-item">
+          <div class="title">Subnet mask</div>
+          <div class="value" id="subnetMask">255.255.255.255</div>
+        </div>
+        <div class="detail-item">
+          <div class="title">Wildcard mask</div>
+          <div class="value" id="wildcardMask">0.0.0.0</div>
+        </div>
+        <div class="detail-item">
+          <div class="title">Usable IP range</div>
+          <div class="value" id="usableRange">8.8.8.8</div>
+        </div>
+        <div class="detail-item">
+          <div class="title">Total addresses</div>
+          <div class="value" id="totalAddresses">1</div>
+        </div>
+        <div class="detail-item">
+          <div class="title">IP scope</div>
+          <div class="value" id="ipScope">Public Internet</div>
+        </div>
+      </div>
+
+      <div class="binary-section">
+        <div class="title">Binary netmask</div>
+        <div class="binary-octets" id="binaryMask"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configuration constants (Built with BigInt for easy scaling beyond 32-bit)
+    const TOTAL_BITS = 32n;
+    const MAX_INT = (1n << TOTAL_BITS) - 1n;
+
+    const elements = {
+      ipInput: document.getElementById("ipInput"),
+      presetSelect: document.getElementById("presetSelect"),
+      prefixSlider: document.getElementById("prefixSlider"),
+      sliderBadge: document.getElementById("sliderBadge"),
+      routePrefix: document.getElementById("routePrefix"),
+      usableHosts: document.getElementById("usableHosts"),
+      networkBitsText: document.getElementById("networkBitsText"),
+      hostBitsText: document.getElementById("hostBitsText"),
+      networkAddr: document.getElementById("networkAddr"),
+      broadcastAddr: document.getElementById("broadcastAddr"),
+      subnetMask: document.getElementById("subnetMask"),
+      wildcardMask: document.getElementById("wildcardMask"),
+      usableRange: document.getElementById("usableRange"),
+      totalAddresses: document.getElementById("totalAddresses"),
+      ipScope: document.getElementById("ipScope"),
+      binaryMask: document.getElementById("binaryMask"),
+    };
+
+    function parseIPv4(ipStr) {
+      const parts = ipStr.trim().split(".");
+      if (parts.length !== 4) return null;
+      let result = 0n;
+      for (const part of parts) {
+        if (!/^\d+$/.test(part)) return null;
+        const num = Number(part);
+        if (num < 0 || num > 255) return null;
+        result = (result << 8n) | BigInt(num);
+      }
+      return result;
+    }
+
+    function intToIPv4(num) {
+      return [
+Number((num >> 24n) & 255n),
+Number((num >> 16n) & 255n),
+Number((num >> 8n) & 255n),
+Number(num & 255n),
+].join(".");
+}
+function getIpScope(ipInt) {
+const firstOctet = Number((ipInt >> 24n) & 255n);
+const secondOctet = Number((ipInt >> 16n) & 255n);
+// RFC 1918 Private ranges
+if (firstOctet === 10) return "Private (RFC 1918)";
+if (firstOctet === 172 && secondOctet >= 16 && secondOctet <= 31) return "Private (RFC 1918)";
+if (firstOctet === 192 && secondOctet === 168) return "Private (RFC 1918)";
+// Loopback & Link-local
+if (firstOctet === 127) return "Loopback";
+if (firstOctet === 169 && secondOctet === 254) return "Link-Local";
+return "Public Internet";
+}
+function updateSliderFill(prefix) {
+const pct = (prefix / Number(TOTAL_BITS)) * 100;
+elements.prefixSlider.style.background = linear-gradient(to right, #4ea1f3 0%, #4ea1f3 ${pct}%, #25282c ${pct}%, #25282c 100%);
+}
+function calculate() {
+const ipInt = parseIPv4(elements.ipInput.value);
+const prefix = BigInt(elements.prefixSlider.value);
+elements.sliderBadge.textContent = /${prefix};
+elements.routePrefix.textContent = /${prefix};
+updateSliderFill(Number(prefix));
+if (ipInt === null) {
+elements.ipInput.classList.add("invalid");
+return;
+}
+elements.ipInput.classList.remove("invalid");
+const hostBits = TOTAL_BITS - prefix;
+const mask = prefix === 0n ? 0n : (MAX_INT << hostBits) & MAX_INT;
+const wildcard = ~mask & MAX_INT;
+const network = ipInt & mask;
+const broadcast = network | wildcard;
+const total = 1n << hostBits;
+// Usable hosts & special CIDR edge cases (/32 and /31)
+let usable = 0n;
+let broadcastText = intToIPv4(broadcast);
+let rangeText = "";
+if (prefix === 32n) {
+usable = 1n;
+broadcastText = "None (host route)";
+rangeText = intToIPv4(network);
+} else if (prefix === 31n) {
+usable = 2n;
+broadcastText = "None (point-to-point)";
+rangeText = ${intToIPv4(network)} – ${intToIPv4(broadcast)};
+} else {
+usable = total - 2n;
+rangeText = ${intToIPv4(network + 1n)} – ${intToIPv4(broadcast - 1n)};
+}
+// Percentages
+const netPct = ((Number(prefix) / Number(TOTAL_BITS)) * 100).toFixed(1);
+const hostPct = ((Number(hostBits) / Number(TOTAL_BITS)) * 100).toFixed(1);
+// Update DOM
+elements.usableHosts.textContent = usable.toLocaleString("en-US");
+elements.networkBitsText.textContent = Network ${prefix} bits (${netPct}%);
+elements.hostBitsText.textContent = Host ${hostBits} bits (${hostPct}%);
+elements.networkAddr.textContent = intToIPv4(network);
+elements.broadcastAddr.textContent = broadcastText;
+elements.subnetMask.textContent = intToIPv4(mask);
+elements.wildcardMask.textContent = intToIPv4(wildcard);
+elements.usableRange.textContent = rangeText;
+elements.totalAddresses.textContent = total.toLocaleString("en-US");
+elements.ipScope.textContent = getIpScope(ipInt);
+// Render Binary Netmask with distinct host bit styling
+const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
+const octets = binaryStr.match(/.{1,8}/g) || [];
+elements.binaryMask.innerHTML = octets
+.map((octet, oIdx) => {
+const spans = octet
+.split("")
+.map((bit, bIdx) => {
+const globalBitIndex = oIdx * 8 + bIdx;
+const cls = globalBitIndex < Number(prefix) ? "bit-net" : "bit-host";
+return <span class="${cls}">${bit}</span>;
+})
+.join("");
+return <div>${spans}</div>;
+})
+.join("");
+}
+// Event Listeners
+elements.ipInput.addEventListener("input", () => {
+const val = elements.ipInput.value.trim();
+const matchingOption = Array.from(elements.presetSelect.options).find(
+(opt) => opt.value === val
+);
+elements.presetSelect.value = matchingOption ? val : "custom";
+calculate();
+});
+elements.presetSelect.addEventListener("change", (e) => {
+if (e.target.value !== "custom") {
+elements.ipInput.value = e.target.value;
+calculate();
+}
+});
+elements.prefixSlider.addEventListener("input", calculate);
+// Initial render
+calculate();
+</script>
+</body>
+</html>
