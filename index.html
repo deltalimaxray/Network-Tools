@@ -485,218 +485,242 @@
       </div>
     </div>
   </div>
-
   <script>
     const TOTAL_BITS = 32n;
-const MAX_INT = (1n << TOTAL_BITS) - 1n;
-const elements = {
-ipInput: document.getElementById("ipInput"),
-presetSelect: document.getElementById("presetSelect"),
-prefixSlider: document.getElementById("prefixSlider"),
-sliderBadge: document.getElementById("sliderBadge"),
-routePrefix: document.getElementById("routePrefix"),
-usableHosts: document.getElementById("usableHosts"),
-networkBitsText: document.getElementById("networkBitsText"),
-hostBitsText: document.getElementById("hostBitsText"),
-networkAddr: document.getElementById("networkAddr"),
-broadcastAddr: document.getElementById("broadcastAddr"),
-subnetMask: document.getElementById("subnetMask"),
-wildcardMask: document.getElementById("wildcardMask"),
-usableRange: document.getElementById("usableRange"),
-totalAddresses: document.getElementById("totalAddresses"),
-ipScope: document.getElementById("ipScope"),
-binaryMask: document.getElementById("binaryMask"),
-pktProto: document.getElementById("pktProto"),
-pktSrcIp: document.getElementById("pktSrcIp"),
-pktSrcPort: document.getElementById("pktSrcPort"),
-pktDstIp: document.getElementById("pktDstIp"),
-pktDstPort: document.getElementById("pktDstPort"),
-bitDepthSelect: document.getElementById("bitDepthSelect"),
-radixSelect: document.getElementById("radixSelect"),
-wordInfo: document.getElementById("wordInfo"),
-packetSizeBadge: document.getElementById("packetSizeBadge"),
-hexEditorBody: document.getElementById("hexEditorBody"),
-};
-function parseIPv4(ipStr) {
-const parts = ipStr.trim().split(".");
-if (parts.length !== 4) return null;
-let result = 0n;
-for (const part of parts) {
-if (!/^\d+$/.test(part)) return null;
-const num = Number(part);
-if (num < 0 || num > 255) return null;
-result = (result << 8n) | BigInt(num);
-}
-return result;
-}
-function intToIPv4(num) {
-return new Array(
-Number((num >> 24n) & 255n),
-Number((num >> 16n) & 255n),
-Number((num >> 8n) & 255n),
-Number(num & 255n)
-).join(".");
-}
-function getIpScope(ipInt) {
-const first = Number((ipInt >> 24n) & 255n);
-const second = Number((ipInt >> 16n) & 255n);
-if (first === 10) return "Private (RFC 1918)";
-if (first === 172 && second >= 16 && second <= 31) return "Private (RFC 1918)";
-if (first === 192 && second === 168) return "Private (RFC 1918)";
-if (first === 127) return "Loopback";
-if (first === 169 && second === 254) return "Link-Local";
-return "Public Internet";
-}
-function updateSliderFill(prefix) {
-const pct = (prefix / Number(TOTAL_BITS)) * 100;
-elements.prefixSlider.style.background = linear-gradient(to right, #ff7b29 0%, #ff7b29 ${pct}%, #272d31 ${pct}%, #272d31 100%);
-}
-function syncPresetDropdown(ipValue) {
-const match = Array.from(elements.presetSelect.options).find((o) => o.value === ipValue);
-elements.presetSelect.value = match ? ipValue : "custom";
-}
-function calculate() {
-const ipInt = parseIPv4(elements.ipInput.value);
-const prefix = BigInt(elements.prefixSlider.value);
-elements.sliderBadge.textContent = /${prefix};
-elements.routePrefix.textContent = /${prefix};
-updateSliderFill(Number(prefix));
-if (ipInt === null) {
-elements.ipInput.classList.add("invalid");
-return;
-}
-elements.ipInput.classList.remove("invalid");
-const hostBits = TOTAL_BITS - prefix;
-const mask = prefix === 0n ? 0n : (MAX_INT << hostBits) & MAX_INT;
-const wildcard = ~mask & MAX_INT;
-const network = ipInt & mask;
-const broadcast = network | wildcard;
-const total = 1n << hostBits;
-let usable = 0n;
-let broadcastText = intToIPv4(broadcast);
-let rangeText = "";
-if (prefix === 32n) {
-usable = 1n;
-broadcastText = "None (host route)";
-rangeText = intToIPv4(network);
-} else if (prefix === 31n) {
-usable = 2n;
-broadcastText = "None (point-to-point)";
-rangeText = ${intToIPv4(network)} – ${intToIPv4(broadcast)};
-} else {
-usable = total - 2n;
-rangeText = ${intToIPv4(network + 1n)} – ${intToIPv4(broadcast - 1n)};
-}
-const netPct = ((Number(prefix) / Number(TOTAL_BITS)) * 100).toFixed(1);
-const hostPct = ((Number(hostBits) / Number(TOTAL_BITS)) * 100).toFixed(1);
-elements.usableHosts.textContent = usable.toLocaleString("en-US");
-elements.networkBitsText.textContent = Network ${prefix} bits (${netPct}%);
-elements.hostBitsText.textContent = Host ${hostBits} bits (${hostPct}%);
-elements.networkAddr.textContent = intToIPv4(network);
-elements.broadcastAddr.textContent = broadcastText;
-elements.subnetMask.textContent = intToIPv4(mask);
-elements.wildcardMask.textContent = intToIPv4(wildcard);
-elements.usableRange.textContent = rangeText;
-elements.totalAddresses.textContent = total.toLocaleString("en-US");
-elements.ipScope.textContent = getIpScope(ipInt);
-const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
-const octets = binaryStr.match(/.{1,8}/g) || new Array();
-elements.binaryMask.innerHTML = octets
-.map((octet, oIdx) => {
-const spans = octet.split("").map((bit, bIdx) => {
-const cls = oIdx * 8 + bIdx < Number(prefix) ? "bit-net" : "bit-host";
-return <span class="${cls}">${bit}</span>;
-}).join("");
-return <div>${spans}</div>;
-}).join("");
-}
-function formatByte(byteVal, radix) {
-const clamped = Math.max(0, Math.min(255, Number(byteVal) || 0));
-if (radix === 16) return clamped.toString(16).padStart(2, "0");
-if (radix === 8) return clamped.toString(8).padStart(3, "0");
-return clamped.toString(10).padStart(3, "0");
-}
-function formatByteArray(bytes, radix) {
-return bytes.map((b) => formatByte(b, radix)).join(" ");
-}
-function parseIpToBytes(ipStr) {
-const parts = ipStr.trim().split(".");
-if (parts.length !== 4) return new Array(0, 0, 0, 0);
-return parts.map((p) => Math.max(0, Math.min(255, Number(p) || 0)));
-}
-function portToBytes(portVal) {
-const p = Math.max(0, Math.min(65535, Number(portVal) || 0));
-return new Array((p >> 8) & 0xff, p & 0xff);
-}
-function buildHexEditor() {
-const mode = elements.pktProto.value;
-const radix = Number(elements.radixSelect.value);
-const bitDepth = Number(elements.bitDepthSelect.value);
-const srcIp = parseIpToBytes(elements.pktSrcIp.value);
-const dstIp = parseIpToBytes(elements.pktDstIp.value);
-const srcPort = portToBytes(elements.pktSrcPort.value);
-const dstPort = portToBytes(elements.pktDstPort.value);
-elements.wordInfo.textContent = bitDepth === 42
-? "42-Bit Extended Frame (5.25 Bytes) • Unsigned Byte Stream"
-: "32-Bit DWORD (4 Bytes/Word) • Unsigned Byte Stream";
-const rows = new Array();
-if (mode === "TCP" || mode === "UDP") {
-const isTcp = mode === "TCP";
-const totalLen = isTcp ? new Array(0x00, 0x28) : new Array(0x00, 0x1c);
-const protoNum = isTcp ? 0x06 : 0x11;
-rows.push({
-offset: "0x0000",
-cls: "seg-outer",
-bytes: formatByteArray(new Array(0x45, 0x00, ...totalLen, 0x00, 0x01, 0x00, 0x00), radix),
-desc: IPv4 Ver(4)/IHL(5), DSCP 0, Total Len (${isTcp ? "40B" : "28B"}), ID 1
-});
-rows.push({
-offset: "0x0008",
-cls: "seg-outer",
-bytes: formatByteArray(new Array(0x40, protoNum, 0x00, 0x00, ...srcIp), radix),
-desc: TTL 64, Proto ${protoNum} (${mode}), Checksum, Src IP (${srcIp.join(".")})
-});
-rows.push({
-offset: "0x0010",
-cls: "seg-outer",
-bytes: formatByteArray(new Array(...dstIp), radix),
-desc: Destination IP (${dstIp.join(".")})
-});
-if (isTcp) {
-rows.push({
-offset: "0x0014",
-cls: "seg-trans",
-bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x00, 0x00, 0x00), radix),
-desc: TCP Src Port (${elements.pktSrcPort.value}) -> Dst Port (${elements.pktDstPort.value}), Seq 0
-});
-rows.push({
-offset: "0x001C",
-cls: "seg-trans",
-bytes: formatByteArray(new Array(0x00, 0x00, 0x00, 0x00, 0x50, 0x02, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00), radix),
-desc: "Ack 0, Offset 5 (20B), Flags: SYN (0x02), Window 65535, 0B Payload"
-});
-elements.packetSizeBadge.textContent = "Empty TCP (40B Header / 0B Payload)";
-} else {
-rows.push({
-offset: "0x0014",
-cls: "seg-trans",
-bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
-desc: UDP Src Port (${elements.pktSrcPort.value}) -> Dst Port (${elements.pktDstPort.value}), Len 8B, 0B Payload
-});
-elements.packetSizeBadge.textContent = "Empty UDP (28B Header / 0B Payload)";
-}
-} else {
-// IP-in-IP Encapsulation (4-in-4, 5-in-4, 4-in-5)
-const outerVerByte = mode === "4in5" ? 0x55 : 0x45;
-const innerVerByte = mode === "5in4" ? 0x55 : 0x45;
-const outerLabel = outerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
-const innerLabel = innerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
-rows.push({
-offset: "0x0000",
-cls: "seg-outer",
-bytes: formatByteArray(new Array(outerVerByte, 0x00, 0x00, 0x30, 0x00, 0x01, 0x00, 0x00), radix),
-desc: Outer ${outerLabel}, Total Len 48B (0x30), Outer ID 1
-});
+    const MAX_INT = (1n << TOTAL_BITS) - 1n;
+
+    const elements = {
+      ipInput: document.getElementById("ipInput"),
+      presetSelect: document.getElementById("presetSelect"),
+      prefixSlider: document.getElementById("prefixSlider"),
+      sliderBadge: document.getElementById("sliderBadge"),
+      routePrefix: document.getElementById("routePrefix"),
+      usableHosts: document.getElementById("usableHosts"),
+      networkBitsText: document.getElementById("networkBitsText"),
+      hostBitsText: document.getElementById("hostBitsText"),
+      networkAddr: document.getElementById("networkAddr"),
+      broadcastAddr: document.getElementById("broadcastAddr"),
+      subnetMask: document.getElementById("subnetMask"),
+      wildcardMask: document.getElementById("wildcardMask"),
+      usableRange: document.getElementById("usableRange"),
+      totalAddresses: document.getElementById("totalAddresses"),
+      ipScope: document.getElementById("ipScope"),
+      binaryMask: document.getElementById("binaryMask"),
+      pktProto: document.getElementById("pktProto"),
+      pktSrcIp: document.getElementById("pktSrcIp"),
+      pktSrcPort: document.getElementById("pktSrcPort"),
+      pktDstIp: document.getElementById("pktDstIp"),
+      pktDstPort: document.getElementById("pktDstPort"),
+      bitDepthSelect: document.getElementById("bitDepthSelect"),
+      radixSelect: document.getElementById("radixSelect"),
+      wordInfo: document.getElementById("wordInfo"),
+      packetSizeBadge: document.getElementById("packetSizeBadge"),
+      hexEditorBody: document.getElementById("hexEditorBody"),
+    };
+
+    function parseIPv4(ipStr) {
+      const parts = ipStr.trim().split(".");
+      if (parts.length !== 4) return null;
+      let result = 0n;
+      for (const part of parts) {
+        if (!/^\d+$/.test(part)) return null;
+        const num = Number(part);
+        if (num < 0 || num > 255) return null;
+        result = (result << 8n) | BigInt(num);
+      }
+      return result;
+    }
+
+    function intToIPv4(num) {
+      return new Array(
+        Number((num >> 24n) & 255n),
+        Number((num >> 16n) & 255n),
+        Number((num >> 8n) & 255n),
+        Number(num & 255n)
+      ).join(".");
+    }
+
+    function getIpScope(ipInt) {
+      const first = Number((ipInt >> 24n) & 255n);
+      const second = Number((ipInt >> 16n) & 255n);
+      if (first === 10) return "Private (RFC 1918)";
+      if (first === 172 && second >= 16 && second <= 31) return "Private (RFC 1918)";
+      if (first === 192 && second === 168) return "Private (RFC 1918)";
+      if (first === 127) return "Loopback";
+      if (first === 169 && second === 254) return "Link-Local";
+      return "Public Internet";
+    }
+
+    function updateSliderFill(prefix) {
+      const pct = (prefix / Number(TOTAL_BITS)) * 100;
+      elements.prefixSlider.style.background = `linear-gradient(to right, #ff7b29 0%, #ff7b29 ${pct}%, #272d31 ${pct}%, #272d31 100%)`;
+    }
+
+    function syncPresetDropdown(ipValue) {
+      const match = Array.from(elements.presetSelect.options).find((o) => o.value === ipValue);
+      elements.presetSelect.value = match ? ipValue : "custom";
+    }
+
+    function calculate() {
+      const ipInt = parseIPv4(elements.ipInput.value);
+      const prefix = BigInt(elements.prefixSlider.value);
+
+      elements.sliderBadge.textContent = `/${prefix}`;
+      elements.routePrefix.textContent = `/${prefix}`;
+      updateSliderFill(Number(prefix));
+
+      if (ipInt === null) {
+        elements.ipInput.classList.add("invalid");
+        return;
+      }
+      elements.ipInput.classList.remove("invalid");
+
+      const hostBits = TOTAL_BITS - prefix;
+      const mask = prefix === 0n ? 0n : (MAX_INT << hostBits) & MAX_INT;
+      const wildcard = ~mask & MAX_INT;
+      const network = ipInt & mask;
+      const broadcast = network | wildcard;
+      const total = 1n << hostBits;
+
+      let usable = 0n;
+      let broadcastText = intToIPv4(broadcast);
+      let rangeText = "";
+
+      if (prefix === 32n) {
+        usable = 1n;
+        broadcastText = "None (host route)";
+        rangeText = intToIPv4(network);
+      } else if (prefix === 31n) {
+        usable = 2n;
+        broadcastText = "None (point-to-point)";
+        rangeText = `${intToIPv4(network)} – ${intToIPv4(broadcast)}`;
+      } else {
+        usable = total - 2n;
+        rangeText = `${intToIPv4(network + 1n)} – ${intToIPv4(broadcast - 1n)}`;
+      }
+
+      const netPct = ((Number(prefix) / Number(TOTAL_BITS)) * 100).toFixed(1);
+      const hostPct = ((Number(hostBits) / Number(TOTAL_BITS)) * 100).toFixed(1);
+
+      elements.usableHosts.textContent = usable.toLocaleString("en-US");
+      elements.networkBitsText.textContent = `Network ${prefix} bits (${netPct}%)`;
+      elements.hostBitsText.textContent = `Host ${hostBits} bits (${hostPct}%)`;
+      elements.networkAddr.textContent = intToIPv4(network);
+      elements.broadcastAddr.textContent = broadcastText;
+      elements.subnetMask.textContent = intToIPv4(mask);
+      elements.wildcardMask.textContent = intToIPv4(wildcard);
+      elements.usableRange.textContent = rangeText;
+      elements.totalAddresses.textContent = total.toLocaleString("en-US");
+      elements.ipScope.textContent = getIpScope(ipInt);
+
+      const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
+      const octets = binaryStr.match(/.{1,8}/g) || new Array();
+      elements.binaryMask.innerHTML = octets
+        .map((octet, oIdx) => {
+          const spans = octet.split("").map((bit, bIdx) => {
+            const cls = oIdx * 8 + bIdx < Number(prefix) ? "bit-net" : "bit-host";
+            return `<span class="${cls}">${bit}</span>`;
+          }).join("");
+          return `<div>${spans}</div>`;
+        }).join("");
+    }
+
+    function formatByte(byteVal, radix) {
+      const clamped = Math.max(0, Math.min(255, Number(byteVal) || 0));
+      if (radix === 16) return clamped.toString(16).padStart(2, "0");
+      if (radix === 8) return clamped.toString(8).padStart(3, "0");
+      return clamped.toString(10).padStart(3, "0");
+    }
+
+    function formatByteArray(bytes, radix) {
+      return bytes.map((b) => formatByte(b, radix)).join(" ");
+    }
+
+    function parseIpToBytes(ipStr) {
+      const parts = ipStr.trim().split(".");
+      if (parts.length !== 4) return new Array(0, 0, 0, 0);
+      return parts.map((p) => Math.max(0, Math.min(255, Number(p) || 0)));
+    }
+
+    function portToBytes(portVal) {
+      const p = Math.max(0, Math.min(65535, Number(portVal) || 0));
+      return new Array((p >> 8) & 0xff, p & 0xff);
+    }
+
+    function buildHexEditor() {
+      const mode = elements.pktProto.value;
+      const radix = Number(elements.radixSelect.value);
+      const bitDepth = Number(elements.bitDepthSelect.value);
+      const srcIp = parseIpToBytes(elements.pktSrcIp.value);
+      const dstIp = parseIpToBytes(elements.pktDstIp.value);
+      const srcPort = portToBytes(elements.pktSrcPort.value);
+      const dstPort = portToBytes(elements.pktDstPort.value);
+
+      elements.wordInfo.textContent = bitDepth === 42
+        ? "42-Bit Extended Frame (5.25 Bytes) • Unsigned Byte Stream"
+        : "32-Bit DWORD (4 Bytes/Word) • Unsigned Byte Stream";
+
+      const rows = new Array();
+
+      if (mode === "TCP" || mode === "UDP") {
+        const isTcp = mode === "TCP";
+        const totalLen = isTcp ? new Array(0x00, 0x28) : new Array(0x00, 0x1c);
+        const protoNum = isTcp ? 0x06 : 0x11;
+
+        rows.push({
+          offset: "0x0000",
+          cls: "seg-outer",
+          bytes: formatByteArray(new Array(0x45, 0x00, ...totalLen, 0x00, 0x01, 0x00, 0x00), radix),
+          desc: `IPv4 Ver(4)/IHL(5), DSCP 0, Total Len (${isTcp ? "40B" : "28B"}), ID 1`
+        });
+        rows.push({
+          offset: "0x0008",
+          cls: "seg-outer",
+          bytes: formatByteArray(new Array(0x40, protoNum, 0x00, 0x00, ...srcIp), radix),
+          desc: `TTL 64, Proto ${protoNum} (${mode}), Checksum, Src IP (${srcIp.join(".")})`
+        });
+        rows.push({
+          offset: "0x0010",
+          cls: "seg-outer",
+          bytes: formatByteArray(new Array(...dstIp), radix),
+          desc: `Destination IP (${dstIp.join(".")})`
+        });
+
+        if (isTcp) {
+          rows.push({
+            offset: "0x0014",
+            cls: "seg-trans",
+            bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x00, 0x00, 0x00), radix),
+            desc: `TCP Src Port (${elements.pktSrcPort.value}) -> Dst Port (${elements.pktDstPort.value}), Seq 0`
+          });
+          rows.push({
+            offset: "0x001C",
+            cls: "seg-trans",
+            bytes: formatByteArray(new Array(0x00, 0x00, 0x00, 0x00, 0x50, 0x02, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00), radix),
+            desc: "Ack 0, Offset 5 (20B), Flags: SYN (0x02), Window 65535, 0B Payload"
+          });
+          elements.packetSizeBadge.textContent = "Empty TCP (40B Header / 0B Payload)";
+        } else {
+          rows.push({
+            offset: "0x0014",
+            cls: "seg-trans",
+            bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
+            desc: `UDP Src Port (${elements.pktSrcPort.value}) -> Dst Port (${elements.pktDstPort.value}), Len 8B, 0B Payload`
+          });
+          elements.packetSizeBadge.textContent = "Empty UDP (28B Header / 0B Payload)";
+        }
+      } else {
+        const outerVerByte = mode === "4in5" ? 0x55 : 0x45;
+        const innerVerByte = mode === "5in4" ? 0x55 : 0x45;
+        const outerLabel = outerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
+        const innerLabel = innerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
+
+        rows.push({
+          offset: "0x0000",
+          cls: "seg-outer",
+          bytes: formatByteArray(new Array(outerVerByte, 0x00, 0x00, 0x30, 0x00, 0x01, 0x00, 0x00), radix),
+          desc: `Outer ${outerLabel}, Total Len 48B (0x30), Outer ID 1`
+        });
 rows.push({
 offset: "0x0008",
 cls: "seg-outer",
@@ -731,9 +755,9 @@ bytes: formatByteArray(new Array(0x00, 0x00), radix) + " (10-bit pad)",
 desc: "42-Bit Extension Padding (10 additional framing bits)"
 });
 }
-elements.hexEditorBody.innerHTML = rows.map((r) => `
-${r.offset}
-${r.bytes}${r.desc}`).join("");
+elements.hexEditorBody.innerHTML = rows.map((r) =>
+<tr><td class="col-offset">${r.offset}</td><td class="col-bytes ${r.cls}">${r.bytes}</td><td class="col-desc">${r.desc}</td></tr>
+).join("");
 }
 async function loadClientIP() {
 try {
