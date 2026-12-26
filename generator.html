@@ -274,6 +274,7 @@
         const line = document.createElement("div");
         line.textContent = "[0x" + counter.toString(16).padStart(10, "0") + "] " + extStr + "  ==>  IPv4/ST-II: " + ipv4Str + " (" + tierStr + ")";
         sweepLog.prepend(line);
+        recordSample(extStr, ipv4Str, tierStr);
         if (sweepLog.children.length > 40) {
           sweepLog.removeChild(sweepLog.lastChild);
         }
@@ -295,7 +296,8 @@
     toggleBtn.addEventListener("click", () => {
       running = !running;
       toggleBtn.textContent = running ? "Pause Sweep" : "Start Sweep";
-      if (running && !startTime) startTime = performance.now(); {
+      if (running) {
+        if (!startTime) startTime = performance.now();
         loop();
       } else if (animId) {
         cancelAnimationFrame(animId);
