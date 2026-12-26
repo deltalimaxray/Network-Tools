@@ -631,6 +631,13 @@ elements.prefixSlider.addEventListener("input", calculate);
 el.addEventListener("input", buildEmptyPacket);
 el.addEventListener("change", buildEmptyPacket);
 });
+const pktFields = new Array(
+  elements.pktProto, elements.pktSrcIp, elements.pktSrcPort, elements.pktDstIp, elements.pktDstPort
+);
+pktFields.forEach((el) => {
+  el.addEventListener("input", buildEmptyPacket);
+  el.addEventListener("change", buildEmptyPacket);
+});
 calculate();
 buildEmptyPacket();  
   </script>
