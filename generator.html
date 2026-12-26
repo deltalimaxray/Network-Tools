@@ -214,6 +214,9 @@
     const MAX_SPACE = 1000000000000n;
     let running = false;
     let animId = null;
+    let startTime = 0;
+    let blocksSampled = 0;
+    const sampledRecords = new Array();
 
     const curExt = document.getElementById("curExt");
     const curIpv4 = document.getElementById("curIpv4");
@@ -239,6 +242,23 @@
       return [a, b, c, d];
     }
 
+        function formatElapsed() {
+      if (!startTime) return "0.0s";
+      return ((performance.now() - startTime) / 1000).toFixed(1) + "s";
+    }
+
+    function recordSample(extStr, ipv4Str, tierStr) {
+      blocksSampled += 1;
+      document.getElementById("sweepTimer").textContent = formatElapsed() + " (" + blocksSampled + " blocks)";
+      sampledRecords.push({
+        blockIndex: blocksSampled,
+        extendedAddress: extStr,
+        reducedIpv4: ipv4Str,
+        tier: tierStr
+      });
+      if (sampledRecords.length > 500) sampledRecords.shift();
+    }
+    
     function renderStep(logLine) {
       const segs = decodeDecimalSpace(counter);
       const ipv4Segs = segs.map((s) => s & 255);
@@ -275,7 +295,7 @@
     toggleBtn.addEventListener("click", () => {
       running = !running;
       toggleBtn.textContent = running ? "Pause Sweep" : "Start Sweep";
-      if (running) {
+      if (running && !startTime) startTime = performance.now(); {
         loop();
       } else if (animId) {
         cancelAnimationFrame(animId);
@@ -291,6 +311,10 @@
       toggleBtn.textContent = "Start Sweep";
       if (animId) cancelAnimationFrame(animId);
       counter = 0n;
+      startTime = 0;
+      blocksSampled = 0;
+      sampledRecords.length = 0;
+      document.getElementById("sweepTimer").textContent = "0.0s (0 blocks)";
       sweepLog.textContent = "Reset to 0.0.0.0.";
       renderStep(false);
     });
@@ -321,13 +345,27 @@
 
       const ipv4Octets = segs.map((s) => s & 255);
       const netId = ipv4Octets.map((oct, idx) => oct & maskOctets[idx]);
-const tierMasked = segs.map((s, idx) => (maskOctets[idx] === 255 ? s : s & maskOctets[idx]));
+      const tierMasked = segs.map((s, idx) => (maskOctets[idx] === 255 ? s : s & maskOctets[idx]));
       quizTarget.textContent = segs.join(".") + " /" + cidr;
       quizTierMask.textContent = tierMasked.join(".");
       quizNetId.textContent = netId.join(".");
     }
 
     newChallengeBtn.addEventListener("click", generateChallenge);
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({
+        totalBlocksSampled: blocksSampled,
+        elapsedSeconds: formatElapsed(),
+        samples: sampledRecords
+      }, null, 2);
+      const blob = new Blob(new Array(payload), { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "subnet-sweep-blocks.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
     renderStep(false);
     generateChallenge();
   </script>
