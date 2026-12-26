@@ -737,7 +737,7 @@ ${r.bytes}${r.desc}`).join("");
 }
 async function loadClientIP() {
 try {
-const res = await fetch("ipify.org");
+const res = await fetch("https://ipify.org");
 if (!res.ok) return;
 const json = await res.json();
 if (json.ip && parseIPv4(json.ip) !== null) {
