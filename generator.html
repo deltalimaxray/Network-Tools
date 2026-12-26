@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stepped Range Walker &amp; Subnet Masking Trainer</title>
+  <style>
+    :root {
+      --bg-body: #15191b;
+      --bg-card: #1e2326;
+      --bg-input: #272d31;
+      --border-color: #32393e;
+      --text-main: #edf1f4;
+      --text-muted: #93a0a8;
+      --accent-orange: #ff7b29;
+      --accent-green: #64c855;
+      --accent-blue: #4ea1f3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title-main { font-size: 1.1rem; font-weight: 700; }
+
+    .btn-group { display: flex; gap: 0.5rem; }
+
+    button {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent-orange);
+      color: #15191b;
+      border-color: var(--accent-orange);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 650px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .stat-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; }
+    .orange { color: var(--accent-orange); }
+    .green { color: var(--accent-green); }
+    .blue { color: var(--accent-blue); }
+
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+
+    select, input[type="range"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .log-box {
+      background: #14181a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      height: 150px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    .practice-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg-input);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      margin-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Stepped Range Walker Card -->
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">Stepped Range Walker (0.0.0.0 → 999.999.999.999)</div>
+        <div class="btn-group">
+          <button class="primary" id="toggleBtn" type="button">Start Sweep</button>
+          <button id="stepBtn" type="button">Single Step</button>
+          <button id="resetBtn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="stat-box">
+          <div class="stat-label">Current Extended Address</div>
+          <div class="stat-val orange" id="curExt">0.0.0.0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Reduced 32-Bit IPv4 / ST-II</div>
+          <div class="stat-val green" id="curIpv4">0.0.0.0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Active Tier Ceiling</div>
+          <div class="stat-val blue" id="curTier">Tier 1 (0–255)</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <label for="strideSelect">Sweep Stride (Steps per Frame across 1 Trillion Space)</label>
+        <select id="strideSelect">
+          <option value="1">1 (Exact Sequential Walk)</option>
+          <option value="744">744 (Tier-3 Stride)</option>
+          <option value="65537">65,537 (16-Bit Cross-Octet Stride)</option>
+          <option value="1337999" selected>1,337,999 (Fast Full-Range Sweep)</option>
+        </select>
+      </div>
+
+      <div class="log-box" id="sweepLog">Ready. Press "Start Sweep" or "Single Step" to sample across 0.0.0.0 – 999.999.999.999...</div>
+    </div>
+
+    <!-- Subnet Masking Practice Trainer -->
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">Subnet Masking &amp; Tier Reduction Trainer</div>
+        <button id="newChallengeBtn" type="button">New Practice Address</button>
+      </div>
+
+      <div class="practice-row">
+        <div>
+          <div class="stat-label">Target Address &amp; CIDR Prefix</div>
+          <div class="stat-val" id="quizTarget">744.510.255.128 /24</div>
+        </div>
+        <div>
+          <div class="stat-label">Tiered Ceiling Mask</div>
+          <div class="stat-val orange" id="quizTierMask">744.510.255.0</div>
+        </div>
+        <div>
+          <div class="stat-label">Standard IPv4 Network ID (Mod 256)</div>
+          <div class="stat-val green" id="quizNetId">232.254.255.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let counter = 0n;
+    const MAX_SPACE = 1000000000000n;
+    let running = false;
+    let animId = null;
+
+    const curExt = document.getElementById("curExt");
+    const curIpv4 = document.getElementById("curIpv4");
+    const curTier = document.getElementById("curTier");
+    const strideSelect = document.getElementById("strideSelect");
+    const sweepLog = document.getElementById("sweepLog");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const stepBtn = document.getElementById("stepBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function getTierName(val) {
+      if (val <= 255) return "Tier 1 (0–255)";
+      if (val <= 510) return "Tier 2 (255–510)";
+      if (val <= 744) return "Tier 3 (510–744)";
+      return "Tier 4 (744–999)";
+    }
+
+    function decodeDecimalSpace(n) {
+      const d = Number(n % 1000n);
+      const c = Number((n / 1000n) % 1000n);
+      const b = Number((n / 1000000n) % 1000n);
+      const a = Number((n / 1000000000n) % 1000n);
+      return [a, b, c, d];
+    }
+
+    function renderStep(logLine) {
+      const segs = decodeDecimalSpace(counter);
+      const ipv4Segs = segs.map((s) => s & 255);
+      const extStr = segs.join(".");
+      const ipv4Str = ipv4Segs.join(".");
+      const tierStr = getTierName(segs[0]);
+
+      curExt.textContent = extStr;
+      curIpv4.textContent = ipv4Str;
+      curTier.textContent = tierStr;
+
+      if (logLine) {
+        const line = document.createElement("div");
+        line.textContent = "[0x" + counter.toString(16).padStart(10, "0") + "] " + extStr + "  ==>  IPv4/ST-II: " + ipv4Str + " (" + tierStr + ")";
+        sweepLog.prepend(line);
+        if (sweepLog.children.length > 40) {
+          sweepLog.removeChild(sweepLog.lastChild);
+        }
+      }
+    }
+
+    function advance(shouldLog) {
+      const stride = BigInt(strideSelect.value);
+      counter = (counter + stride) % MAX_SPACE;
+      renderStep(shouldLog);
+    }
+
+    function loop() {
+      if (!running) return;
+      advance(true);
+      animId = requestAnimationFrame(loop);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      running = !running;
+      toggleBtn.textContent = running ? "Pause Sweep" : "Start Sweep";
+      if (running) {
+        loop();
+      } else if (animId) {
+        cancelAnimationFrame(animId);
+      }
+    });
+
+    stepBtn.addEventListener("click", () => {
+      advance(true);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      running = false;
+      toggleBtn.textContent = "Start Sweep";
+      if (animId) cancelAnimationFrame(animId);
+      counter = 0n;
+      sweepLog.textContent = "Reset to 0.0.0.0.";
+      renderStep(false);
+    });
+
+    // Subnet Masking Trainer
+    const quizTarget = document.getElementById("quizTarget");
+    const quizTierMask = document.getElementById("quizTierMask");
+    const quizNetId = document.getElementById("quizNetId");
+    const newChallengeBtn = document.getElementById("newChallengeBtn");
+
+    function generateChallenge() {
+      const tiers =;
+      const prefixes =;
+      const segs = [0, 1, 2, 3].map(() => {
+        const cap = tiers[Math.floor(Math.random() * tiers.length)];
+        return Math.floor(Math.random() * (cap + 1));
+      });
+      const cidr = prefixes[Math.floor(Math.random() * prefixes.length)];
+
+      // Standard 32-bit mask applied to modulo-256 octets
+      const mask32 = (0xffffffff << (32 - cidr)) >>> 0;
+      const maskOctets = [
+        (mask32 >>> 24) & 255,
+        (mask32 >>> 16) & 255,
+        (mask32 >>> 8) & 255,
+        mask32 & 255
+      ];
+
+      const ipv4Octets = segs.map((s) => s & 255);
+      const netId = ipv4Octets.map((oct, idx) => oct & maskOctets[idx]);
+const tierMasked = segs.map((s, idx) => (maskOctets[idx] === 255 ? s : s & maskOctets[idx]));
+quizTarget.textContent = segs.join(".") + " /" + cidr;
+quizTierMask.textContent = tierMasked.join(".");
+quizNetId.textContent = netId.join(".");
+}
+newChallengeBtn.addEventListener("click", generateChallenge);
+renderStep(false);
+generateChallenge();
+</script>
+</body>
+</html>
