@@ -5,9 +5,9 @@ A lightweight, client-side network engineering sandbox built in vanilla HTML, CS
 Core Technical Features
 
 
-1. Arbitrary-Precision Bitwise Engine (BigInt)
+1. Arbitrary-Precision Bitwise Engine (`BigInt`)
 
-Standard JavaScript Number types lose precision above 2⁵³ - 1 and bitwise operators (<<, >>, &, |) truncate values to signed 32-bit integers. This tool uses native BigInt arithmetic to perform lossless subnet calculations across wider bit boundaries:
+Standard JavaScript Number types lose precision above 2⁵³ - 1 and bitwise operators (`<<`, `>>`, `&`, `|`) truncate values to signed 32-bit integers. This tool uses native BigInt arithmetic to perform lossless subnet calculations across wider bit boundaries:
 • 40-Bit Mode (2⁴⁰): Models 1,099,511,627,776 addresses across four 10-bit segments.
 • 42-Bit Mode (2⁴²): Quadruples the address space to 4,398,046,511,104 addresses, demonstrating exponential scaling (\(2^{n}\)) per additional prefix bit.
 
