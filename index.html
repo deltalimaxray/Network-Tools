@@ -389,6 +389,13 @@
       elements.prefixSlider.style.background = `linear-gradient(to right, #4ea1f3 0%, #4ea1f3 ${pct}%, #25282c ${pct}%, #25282c 100%)`;
     }
 
+    function syncPresetDropdown(ipValue) {
+      const matchingOption = Array.from(elements.presetSelect.options).find(
+        (opt) => opt.value === ipValue
+      );
+      elements.presetSelect.value = matchingOption ? ipValue : "custom";
+    }
+
     function calculate() {
       const ipInt = parseIPv4(elements.ipInput.value);
       const prefix = BigInt(elements.prefixSlider.value);
@@ -458,12 +465,24 @@
         .join("");
     }
 
+    // Fetch the visitor's external IPv4 directly from their browser
+    async function detectVisitorIP() {
+      try {
+        const response = await fetch("https://ipify.org");
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.ip && parseIPv4(data.ip) !== null) {
+          elements.ipInput.value = data.ip;
+          syncPresetDropdown(data.ip);
+          calculate();
+        }
+      } catch (err) {
+        // Keeps default fallback IP (8.8.8.8) if offline or blocked
+      }
+    }
+
     elements.ipInput.addEventListener("input", () => {
-      const val = elements.ipInput.value.trim();
-      const matchingOption = Array.from(elements.presetSelect.options).find(
-        (opt) => opt.value === val
-      );
-      elements.presetSelect.value = matchingOption ? val : "custom";
+      syncPresetDropdown(elements.ipInput.value.trim());
       calculate();
     });
 
@@ -476,7 +495,9 @@
 
     elements.prefixSlider.addEventListener("input", calculate);
 
+    // Run initial calculation and trigger browser IP lookup
     calculate();
+    detectVisitorIP();
   </script>
 </body>
 </html>
