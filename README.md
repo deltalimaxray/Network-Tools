@@ -25,3 +25,4 @@ Key Features
 
 <a href="https://deltalimaxray.github.io/Network-Tools/">main (index)</a> | 
 <a href="https://deltalimaxray.github.io/Network-Tools/calculator.html">calculator</a> | 
+<a href="https://deltalimaxray.github.io/Network-Tools/generator.html">generator</a> |
