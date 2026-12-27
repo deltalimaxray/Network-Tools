@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Objectives &amp; Freeware Developer Call</title>
+  <style>
+    :root {
+      --bg-body: #15191b;
+      --bg-card: #1e2326;
+      --bg-input: #272d31;
+      --border-color: #32393e;
+      --text-main: #edf1f4;
+      --text-muted: #93a0a8;
+      --accent-orange: #ff7b29;
+      --accent-green: #64c855;
+      --accent-blue: #4ea1f3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { overflow-y: scroll; }
+    body { background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-sans); display: flex; justify-content: center; padding: 2rem 1rem; line-height: 1.5; }
+
+    .container { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 1.25rem; }
+
+    @keyframes pushUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      animation: pushUp 0.35s ease-out both;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title-main { font-size: 1.1rem; font-weight: 700; }
+
+    .badge {
+      font-size: 0.78rem;
+      background: var(--bg-input);
+      color: var(--accent-green);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.65rem;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .prose {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .prose strong { color: var(--text-main); }
+
+    .obj-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .obj-grid { grid-template-columns: 1fr; }
+    }
+
+    .obj-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+
+    .obj-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent-orange);
+      margin-bottom: 0.25rem;
+    }
+
+    .obj-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent-orange); }
+
+    button {
+      background: var(--accent-orange);
+      color: #15191b;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .license-strip {
+      background: #14181a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="nav-placeholder"></div>
+    <script>
+      fetch("menu.html").then(r => r.text()).then(html => {
+        const box = document.getElementById("nav-placeholder");
+        box.innerHTML = html;
+        const tpl = box.querySelector("#footer-tpl");
+        if (tpl) box.parentElement.appendChild(tpl.content.cloneNode(true));
+        const current = location.pathname.split("/").pop() || "index.html";
+        box.querySelectorAll("a").forEach(a => {
+          if (a.getAttribute("href") === current) a.classList.add("active");
+        });
+      });
+    </script>
+
+    <!-- Freeware Developer Call & Objectives Card -->
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">Open Call for Programmers &amp; Freeware Objectives</div>
+        <span class="badge">Public Domain • No Copyright / No License</span>
+      </div>
+
+      <div class="prose">
+        <p>
+          <strong>Seeking Coders &amp; Tinkerers:</strong> We are looking for developers interested in building tiny, self-contained, zero-dependency freeware utilities and small standalone executables for protocol education, binary/hex visualization, and retro telecommunications audio synthesis.
+        </p>
+
+        <div class="obj-grid">
+          <div class="obj-box">
+            <div class="obj-title">1. Small Standalone Executables</div>
+            <div class="obj-desc">Compile lightweight single-file tools (C, C++, Rust, or pure HTML/JS) that run offline without installers or heavy frameworks.</div>
+          </div>
+          <div class="obj-box">
+            <div class="obj-title">2. Visual Bit &amp; Packet Inspectors</div>
+            <div class="obj-desc">Build clear HUD-style visualizers for CIDR subnet masks, 16-bit internal frames, and EFM channel bit streams.</div>
+          </div>
+          <div class="obj-box">
+            <div class="obj-title">3. Legacy Telecom &amp; Audio Tools</div>
+            <div class="obj-desc">Preserve classic GB/US/EU dial tones, modem handshakes, and waveform splice markers in open browser synthesizers.</div>
+          </div>
+          <div class="obj-box">
+            <div class="obj-title">4. Zero-Restriction Freeware</div>
+            <div class="obj-desc">Released freely with no copyright claims, no restrictive licenses, and no paywalls—copy, modify, and share at will.</div>
+          </div>
+        </div>
+
+        <div class="license-strip">
+          PUBLIC DOMAIN NOTICE: All code and tools in this sandbox are released as freeware without copyright or license restrictions (Unlicense / CC0 equivalent). Use, fork, or compile freely.
+        </div>
+      </div>
+    </div>
+
+    <!-- Built-In Google Topic Search Card -->
+    <div class="card" style="animation-delay: 0.08s;">
+      <div class="header-row">
+        <div class="title-main">Search Google for Technical Topics &amp; RFCs</div>
+        <span style="font-size:0.78rem; color:var(--text-muted);">Opens in New Tab</span>
+      </div>
+
+      <form class="search-form" action="https://google.com" method="get" target="_blank" rel="noopener">
+        <input type="text" name="q" placeholder="Search RFCs, C executables, subnetting, or Web Audio..." required />
+        <button type="submit">Search Google</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
