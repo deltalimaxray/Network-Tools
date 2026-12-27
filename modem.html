@@ -319,6 +319,7 @@ const waveCtx = waveCanvas.getContext("2d");
 const vizLabel = document.getElementById("vizLabel");
 const btnGb = document.getElementById("btnGb");
 const btnUs = document.getElementById("btnUs");
+const btnEu = document.getElementById("btnEu");
 const dialToneSub = document.getElementById("dialToneSub");
 const ringToneSub = document.getElementById("ringToneSub");
 const statusText = document.getElementById("statusText");
@@ -372,13 +373,14 @@ stopAll();
 }
 btnGb.addEventListener("click", () => setRegion("GB"));
 btnUs.addEventListener("click", () => setRegion("US"));
+btnEu.addEventListener("click", () => setRegion("EU"));
 function playHookClick() {
 initAudio();
 const bufferSize = audioCtx.sampleRate * 0.03;
 const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
 const data = buffer.getChannelData(0);
 for (let i = 0; i < bufferSize; i++) {
-data[i] = (Math.random() * 2 - 1) * playTone()Math.exp(-i / 180);
+data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 180);
 }
 const noise = audioCtx.createBufferSource();
 noise.buffer = buffer;
@@ -507,7 +509,8 @@ statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 (56 kbps) • Digita
 statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 • Probing Digital Trunk...";
 });
 document.getElementById("btnAdsl").addEventListener("click", () => {
-  function addSplice(barIndex, label) {
+      }
+function addSplice(barIndex, label) {
       spliceMarkers.push({ barIndex, label });
     }
       function drawVisualizer() {
@@ -574,9 +577,7 @@ document.getElementById("btnAdsl").addEventListener("click", () => {
         waveCtx.fillRect(mx + 5, 6, textW, 15);
         waveCtx.fillStyle = "#ff9e5e";
         waveCtx.fillText(marker.label, mx + 9, 17);
-      }
     }
-  }
 stopAll();
 playHookClick();
 statusText.textContent = "Era 6: BT Openworld / Early ADSL • Microfilter Voiceband Silent (25 kHz – 1.1 MHz)";
