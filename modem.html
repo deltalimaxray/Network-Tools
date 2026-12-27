@@ -310,6 +310,11 @@
 let audioCtx = null;
 let activeNodes = new Array();
 let stepTimer = null;
+let analyser = null;
+let masterGain = null;
+const waveCanvas = document.getElementById("waveCanvas");
+const waveCtx = waveCanvas.getContext("2d");
+const vizLabel = document.getElementById("vizLabel");
 const btnUk = document.getElementById("btnUk");
 const btnUs = document.getElementById("btnUs");
 const dialToneSub = document.getElementById("dialToneSub");
@@ -319,6 +324,12 @@ function initAudio() {
 if (!audioCtx) {
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 audioCtx = new AudioContextClass();
+masterGain = audioCtx.createGain();
+analyser = audioCtx.createAnalyser();
+analyser.fftSize = 256;
+masterGain.connect(analyser);
+analyser.connect(audioCtx.destination);
+drawVisualizer();
 }
 if (audioCtx.state === "suspended") {
 audioCtx.resume();
