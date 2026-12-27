@@ -177,8 +177,9 @@
       <div class="header-row">
         <div class="title-main">Copper Line &amp; Modem Era Synthesizer</div>
         <div class="region-switch">
-          <button class="region-btn active" id="btnUk" type="button">UK (BT 350+450 Hz)</button>
-          <button class="region-btn" id="btnUs" type="button">US (Bell 350+440 Hz)</button>
+          <button class="region-btn active" id="btnUk" type="button">GB (BT)</button>
+          <button class="region-btn" id="btnUs" type="button">US (Bell)</button>
+          <button class="region-btn" id="btnEu" type="button">EU (ETSI)</button>
           <button class="stop-btn" id="stopBtn" type="button">Hang Up</button>
         </div>
       </div>
@@ -306,7 +307,7 @@
     </div>
   </div>
   <script>
-    let region = "UK";
+let region = "GB";
 let audioCtx = null;
 let activeNodes = new Array();
 let stepTimer = null;
@@ -315,7 +316,7 @@ let masterGain = null;
 const waveCanvas = document.getElementById("waveCanvas");
 const waveCtx = waveCanvas.getContext("2d");
 const vizLabel = document.getElementById("vizLabel");
-const btnUk = document.getElementById("btnUk");
+const btnGb = document.getElementById("btnGb");
 const btnUs = document.getElementById("btnUs");
 const dialToneSub = document.getElementById("dialToneSub");
 const ringToneSub = document.getElementById("ringToneSub");
@@ -353,17 +354,22 @@ statusText.textContent = region === "UK"
 }
 function setRegion(newRegion) {
 region = newRegion;
-btnUk.classList.toggle("active", region === "UK");
+btnGb.classList.toggle("active", region === "GB");
 btnUs.classList.toggle("active", region === "US");
-dialToneSub.textContent = region === "UK"
-? "UK BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone"
-: "US Bell: 48V → 9V DC • 350 Hz + 440 Hz continuous tone";
-ringToneSub.textContent = region === "UK"
-? "UK BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)"
-: "US Bell: 440 Hz + 480 Hz single-ring cadence (2s on, 4s off)";
+btnEu.classList.toggle("active", region === "EU");
+if (region === "GB") {
+        dialToneSub.textContent = "GB BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone";
+        ringToneSub.textContent = "GB BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)";
+      } else if (region === "US") {
+        dialToneSub.textContent = "US Bell: 48V → 9V DC • 350 Hz + 440 Hz continuous tone";
+        ringToneSub.textContent = "US Bell: 440 Hz + 480 Hz single-ring cadence (2.0s on, 4.0s off)";
+      } else {
+        dialToneSub.textContent = "EU ETSI: 48V → 9V DC • 425 Hz single continuous tone";
+        ringToneSub.textContent = "EU ETSI: 425 Hz single-ring cadence (1.0s on, 4.0s off)";
+      }
 stopAll();
 }
-btnUk.addEventListener("click", () => setRegion("UK"));
+btnGb.addEventListener("click", () => setRegion("GB"));
 btnUs.addEventListener("click", () => setRegion("US"));
 function playHookClick() {
 initAudio();
