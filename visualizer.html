@@ -183,6 +183,11 @@
         box.querySelectorAll("a").forEach(a => {
           if (a.getAttribute("href") === current) a.classList.add("active");
         });
+        if (!document.querySelector('script[src="cursor.js"]')) {
+          const s = document.createElement("script");
+          s.src = "cursor.js";
+          document.body.appendChild(s);
+        }
       });
     </script>
     <div class="card">
