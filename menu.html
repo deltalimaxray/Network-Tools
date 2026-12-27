@@ -1,0 +1,42 @@
+<style>
+  .top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: #1e2326;
+    border: 1px solid #32393e;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    width: 100%;
+  }
+  .top-nav a {
+    color: #93a0a8;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .top-nav a:hover {
+    color: #edf1f4;
+    background-color: #272d31;
+    border-color: #ff7b29;
+  }
+  .top-nav a.active {
+    background-color: #ff7b29;
+    color: #15191b;
+    border-color: #ff7b29;
+  }
+</style>
+
+<nav class="top-nav" aria-label="Primary Navigation">
+  <a href="index.html">Subnet &amp; Packet Inspector</a>
+  <a href="calculator.html">32-Bit Reduction</a>
+  <a href="generator.html">Range Walker</a>
+  <a href="visualizer.html">EFM Visualizer</a>
+  <a href="modem.html">Modem &amp; ISP Archive</a>
+</nav>
