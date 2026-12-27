@@ -93,6 +93,17 @@
 </head>
 <body>
   <div class="container">
+        <div id="nav-placeholder"></div>
+    <script>
+      fetch("menu.html").then(r => r.text()).then(html => {
+        const box = document.getElementById("nav-placeholder");
+        box.innerHTML = html;
+        const current = location.pathname.split("/").pop() || "index.html";
+        box.querySelectorAll("a").forEach(a => {
+          if (a.getAttribute("href") === current) a.classList.add("active");
+        });
+      });
+    </script>
     <!-- Top Summary Card -->
     <div class="card header-card">
       <div>
