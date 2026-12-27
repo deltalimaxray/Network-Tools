@@ -532,7 +532,6 @@ document.getElementById("btnAdsl").addEventListener("click", () => {
         // Amplify quiet 0.08 gain tones by 5x visually so the bars fill the canvas height
         const rawSample = analyser ? (dataArray[i] - 128) / 128 : 0;
         const boosted = Math.min(1, Math.abs(rawSample) * 5.5);
-        const sample = analyser ? (dataArray[i] - 128) / 128 : 0;
         // Taper amplitude smoothly at left and right edges like the reference waveform
         const envelope = Math.sin((i / (barCount - 1)) * Math.PI);
         const amp = isPlaying ? Math.max(3, boosted * (h * 0.85) * envelope) : 2;
