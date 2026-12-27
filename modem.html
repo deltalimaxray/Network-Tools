@@ -516,6 +516,11 @@ document.getElementById("btnAdsl").addEventListener("click", () => {
 function addSplice(barIndex, label) {
       spliceMarkers.push({ barIndex, label });
     }
+    const spliceTooltip = document.getElementById("spliceTooltip");
+    function addSplice(barIndex, label, description) {
+      spliceMarkers.push({ barIndex, label, description });
+      spliceTooltip.innerHTML = "<strong style='color:#ff7b29;'>" + label + ":</strong> " + description;
+    }
       function drawVisualizer() {
       requestAnimationFrame(drawVisualizer);
       const w = waveCanvas.width;
