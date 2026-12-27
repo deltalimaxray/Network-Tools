@@ -1,4 +1,4 @@
-(function initCinematicFiberCursor() {
+function initCinematicFiberCursor() {
   if (document.getElementById("fiberCursorCanvas")) return;
 
   const canvas = document.createElement("canvas");
