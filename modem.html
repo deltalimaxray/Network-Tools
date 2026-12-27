@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GB / US Dial-Up &amp; ISP Legacy Archive Synthesizer</title>
+  <title>GB / US / EU Dial-Up &amp; ISP Legacy Archive Synthesizer</title>
   <style>
     :root {
       --bg-body: #15191b;
@@ -137,7 +137,6 @@
       color: var(--accent-green);
     }
 
-    /* Chronological ISP SVG Archive Grid */
     .isp-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -223,17 +222,19 @@
 
       <div class="status-bar" id="statusText">Line State: ON-HOOK (GB BT 50V DC idle line power, 0 Hz audio)</div>
     </div>
-        <!-- Real-Time Audio Waveform Visualizer Card -->
+
+    <!-- Real-Time Audio Waveform Visualizer Card -->
     <div class="card">
       <div class="header-row">
         <div class="title-main">Live Line Audio Waveform</div>
         <span style="font-size:0.78rem; color:var(--text-muted);" id="vizLabel">Idle (0 Hz)</span>
       </div>
-      <canvas id="waveCanvas" width="720" height="110" style="width:100%; height:110px; background:#0f1214; border:1px solid var(--border-color); border-radius:8px; display:block;"></canvas>
-    </div>
-     <div id="spliceTooltip" style="margin-top:0.75rem; padding:0.65rem 0.9rem; background:#14181a; border:1px solid var(--border-color); border-radius:6px; font-size:0.82rem; color:var(--text-muted);">
+      <canvas id="waveCanvas" width="720" height="110" style="width:100%; height:110px; background:#0f1214; border:1px solid var(--border-color); border-radius:8px; display:block; cursor:pointer;"></canvas>
+      <div id="spliceTooltip" style="margin-top:0.75rem; padding:0.65rem 0.9rem; background:#14181a; border:1px solid var(--border-color); border-radius:6px; font-size:0.82rem; color:var(--text-muted);">
         Click any <strong style="color:var(--accent-orange);">orange splice pin</strong> on the waveform to inspect that connection stage.
       </div>
+    </div>
+
     <!-- Chronological GB ISP Legacy SVG Archive -->
     <div class="card">
       <div class="header-row">
@@ -274,7 +275,7 @@
           <div class="isp-meta"><strong>Early 1996</strong> • Famous for ubiquitous free trial CDs &amp; "You've Got Mail".</div>
         </div>
 
-        <!-- 4. Freeserve (Sept 1998) -->
+                <!-- 4. Freeserve (Sept 1998) -->
         <div class="isp-card">
           <svg viewBox="0 0 220 54" xmlns="http://w3.org">
             <rect width="220" height="54" rx="5" fill="#1b263b" />
@@ -296,6 +297,7 @@
           </svg>
           <div class="isp-meta"><strong>1999</strong> • Supermarket checkout CD-ROM dial-up on 0845 local rates.</div>
         </div>
+
         <!-- 6. BT Openworld (2000) -->
         <div class="isp-card">
           <svg viewBox="0 0 220 54" xmlns="http://w3.org">
@@ -309,7 +311,8 @@
       </div>
     </div>
   </div>
-  <script>
+  
+<script>
 let region = "GB";
 let audioCtx = null;
 let activeNodes = new Array();
@@ -320,6 +323,7 @@ let spliceMarkers = new Array();
 const waveCanvas = document.getElementById("waveCanvas");
 const waveCtx = waveCanvas.getContext("2d");
 const vizLabel = document.getElementById("vizLabel");
+const spliceTooltip = document.getElementById("spliceTooltip");
 const btnGb = document.getElementById("btnGb");
 const btnUs = document.getElementById("btnUs");
 const btnEu = document.getElementById("btnEu");
@@ -341,7 +345,59 @@ if (audioCtx.state === "suspended") {
 audioCtx.resume();
 }
 }
-function stopAll() {
+function addSplice(barIndex, label, description) {
+spliceMarkers.push({ barIndex, label, description });
+spliceTooltip.innerHTML = "" + label + ": " + description;
+}
+function drawVisualizer() {
+requestAnimationFrame(drawVisualizer);
+const w = waveCanvas.width;
+const h = waveCanvas.height;
+const midY = h / 2;
+waveCtx.fillStyle = "#0f1214";
+waveCtx.fillRect(0, 0, w, h);
+const barCount = 72;
+const step = w / barCount;
+const dataArray = new Uint8Array(analyser ? analyser.frequencyBinCount : barCount);
+if (analyser) analyser.getByteTimeDomainData(dataArray);
+const isPlaying = activeNodes.length > 0;
+vizLabel.textContent = isPlaying ? "Active Subscriber Line Signal" : "Idle (0 Hz)";
+for (let i = 0; i < barCount; i++) {
+const rawSample = analyser ? (dataArray[i] - 128) / 128 : 0;
+const boosted = Math.min(1, Math.abs(rawSample) * 5.5);
+const envelope = Math.sin((i / (barCount - 1)) * Math.PI);
+const amp = isPlaying ? Math.max(3, boosted * (h * 0.85) * envelope) : 2;
+const x = i * step + step * 0.25;
+// Shadow indigo echo bar
+waveCtx.fillStyle = "#2b3570";
+waveCtx.fillRect(x + 2, midY - amp * 0.65, 3, amp * 1.3);
+// Foreground bright cyan bar
+waveCtx.fillStyle = "#67e8f9";
+waveCtx.fillRect(x, midY - amp * 0.5, 3, amp);
+}
+// Draw SoundCloud-style vertical splice pins & stage labels
+for (let m = 0; m < spliceMarkers.length; m++) {
+const marker = spliceMarkers[m];
+const mx = marker.barIndex * step + step * 0.4;
+waveCtx.strokeStyle = "#ff7b29";
+waveCtx.lineWidth = 1.5;
+waveCtx.beginPath();
+waveCtx.moveTo(mx, 14);
+waveCtx.lineTo(mx, h - 6);
+waveCtx.stroke();
+waveCtx.fillStyle = "#ff7b29";
+waveCtx.beginPath();
+waveCtx.arc(mx, 14, 3.5, 0, Math.PI * 2);
+waveCtx.fill();
+waveCtx.font = "bold 10px monospace";
+const textW = waveCtx.measureText(marker.label).width + 8;
+waveCtx.fillStyle = "rgba(21, 25, 27, 0.9)";
+waveCtx.fillRect(mx + 5, 6, textW, 15);
+waveCtx.fillStyle = "#ff9e5e";
+waveCtx.fillText(marker.label, mx + 9, 17);
+}
+}
+function stopAll(keepMarkers) {
 if (stepTimer) {
 clearInterval(stepTimer);
 stepTimer = null;
@@ -353,9 +409,17 @@ activeNodes[i].disconnect();
 } catch (e) {}
 }
 activeNodes = new Array();
-statusText.textContent = region === "GB"
-? "Line State: ON-HOOK (GB BT 50V DC idle power present, 0 Hz audio)"
-: "Line State: ON-HOOK (US Bell 48V DC idle power present, 0 Hz audio)";
+if (!keepMarkers) {
+spliceMarkers = new Array();
+spliceTooltip.innerHTML = "Click any orange splice pin on the waveform to inspect that connection stage.";
+}
+if (region === "GB") {
+statusText.textContent = "Line State: ON-HOOK (GB BT 50V DC idle power present, 0 Hz audio)";
+} else if (region === "US") {
+statusText.textContent = "Line State: ON-HOOK (US Bell 48V DC idle power present, 0 Hz audio)";
+} else {
+statusText.textContent = "Line State: ON-HOOK (EU ETSI 48V DC idle power present, 0 Hz audio)";
+}
 }
 function setRegion(newRegion) {
 region = newRegion;
@@ -363,16 +427,16 @@ btnGb.classList.toggle("active", region === "GB");
 btnUs.classList.toggle("active", region === "US");
 btnEu.classList.toggle("active", region === "EU");
 if (region === "GB") {
-        dialToneSub.textContent = "GB BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone";
-        ringToneSub.textContent = "GB BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)";
-      } else if (region === "US") {
-        dialToneSub.textContent = "US Bell: 48V → 9V DC • 350 Hz + 440 Hz continuous tone";
-        ringToneSub.textContent = "US Bell: 440 Hz + 480 Hz single-ring cadence (2.0s on, 4.0s off)";
-      } else {
-        dialToneSub.textContent = "EU ETSI: 48V → 9V DC • 425 Hz single continuous tone";
-        ringToneSub.textContent = "EU ETSI: 425 Hz single-ring cadence (1.0s on, 4.0s off)";
-      }
-stopAll();
+dialToneSub.textContent = "GB BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone";
+ringToneSub.textContent = "GB BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)";
+} else if (region === "US") {
+dialToneSub.textContent = "US Bell: 48V → 9V DC • 350 Hz + 440 Hz continuous tone";
+ringToneSub.textContent = "US Bell: 440 Hz + 480 Hz single-ring cadence (2.0s on, 4.0s off)";
+} else {
+dialToneSub.textContent = "EU ETSI: 48V → 9V DC • 425 Hz single continuous tone";
+ringToneSub.textContent = "EU ETSI: 425 Hz single-ring cadence (1.0s on, 4.0s off)";
+}
+stopAll(false);
 }
 btnGb.addEventListener("click", () => setRegion("GB"));
 btnUs.addEventListener("click", () => setRegion("US"));
@@ -398,24 +462,41 @@ osc.type = type || "sine";
 osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
 gain.gain.setValueAtTime(gainVal || 0.08, audioCtx.currentTime);
 osc.connect(gain);
-gain.connect(masterGain); // Must route into masterGain so analyser sees it!
+gain.connect(masterGain);
 osc.start();
 activeNodes.push(osc);
 return { osc, gain };
 }
 document.getElementById("btnHook").addEventListener("click", () => {
-stopAll();
+stopAll(false);
 playHookClick();
+addSplice(4, "1. OFF-HOOK", "Subscriber loop closes DC circuit (drops idle voltage to ~9V DC), signaling the local exchange to send dial tone.");
+if (region === "EU") {
+playTone(425, "sine", 0.09);
+statusText.textContent = "Line State: OFF-HOOK (EU ETSI 9V DC) • Dial Tone (425 Hz single tone)";
+} else {
 const highFreq = region === "GB" ? 450 : 440;
 playTone(350, "sine", 0.07);
 playTone(highFreq, "sine", 0.07);
 statusText.textContent = region === "GB"
 ? "Line State: OFF-HOOK (GB BT 9V DC) • Dial Tone (350 Hz + 450 Hz)"
 : "Line State: OFF-HOOK (US Bell 9V DC) • Dial Tone (350 Hz + 440 Hz)";
+}
 });
 document.getElementById("btnRing").addEventListener("click", () => {
-stopAll();
+stopAll(false);
 playHookClick();
+addSplice(4, "1b. RINGING", "Exchange applies AC ringing cadence across the subscriber pair to alert the remote modem.");
+if (region === "EU") {
+const t1 = playTone(425, "sine", 0.08);
+let step = 0;
+stepTimer = setInterval(() => {
+step = (step + 1) % 25;
+const on = step < 5;
+t1.gain.gain.setValueAtTime(on ? 0.08 : 0, audioCtx.currentTime);
+}, 200);
+statusText.textContent = "EU ETSI Ringing Cadence: 425 Hz (1.0s on, 4.0s off)";
+} else {
 const f1 = region === "GB" ? 400 : 440;
 const f2 = region === "GB" ? 450 : 480;
 const t1 = playTone(f1, "sine", 0.06);
@@ -423,24 +504,22 @@ const t2 = playTone(f2, "sine", 0.06);
 let step = 0;
 stepTimer = setInterval(() => {
 step = (step + 1) % 15;
-let on = false;
-if (region === "GB") {
-// GB double ring: 0.4s on, 0.2s off, 0.4s on, 2.0s off
-on = step === 0 || step === 1 || step === 3 || step === 4;
-} else {
-// US single ring: 2.0s on, 4.0s off
-on = step < 6;
-}
+const on = region === "GB"
+? (step === 0 || step === 1 || step === 3 || step === 4)
+: (step < 6);
 t1.gain.gain.setValueAtTime(on ? 0.06 : 0, audioCtx.currentTime);
 t2.gain.gain.setValueAtTime(on ? 0.06 : 0, audioCtx.currentTime);
 }, 200);
 statusText.textContent = region === "GB"
 ? "GB BT Ringing Cadence: 400 Hz + 450 Hz (brrr-brrr ... brrr-brrr)"
 : "US Bell Ringing Cadence: 440 Hz + 480 Hz (brrrrrrr ... brrrrrrr)";
+}
 });
 document.getElementById("btnBell103").addEventListener("click", () => {
-stopAll();
+stopAll(false);
 playHookClick();
+addSplice(4, "1. OFF-HOOK", "Acoustic coupler handsets lock onto the subscriber line.");
+addSplice(26, "2. FSK CARRIER", "Bell 103 alternates Mark/Space tones (1070/1270 Hz & 2025/2225 Hz) at 300 bps.");
 const orig = playTone(1070, "sine", 0.07);
 const ans = playTone(2025, "sine", 0.05);
 let flip = false;
@@ -452,13 +531,15 @@ ans.osc.frequency.setValueAtTime(flip ? 2225 : 2025, audioCtx.currentTime);
 statusText.textContent = "Era 2: Bell 103 (300 bps) • FSK Mark/Space Warble";
 });
 document.getElementById("btnV32").addEventListener("click", () => {
-stopAll();
+stopAll(false);
 playHookClick();
+addSplice(4, "1. ANSWER 2100Hz", "2100 Hz answer tone disables network echo cancellers on long-distance trunks.");
 const carrier = playTone(2100, "sine", 0.08);
 let phase = 0;
 stepTimer = setInterval(() => {
 phase += 1;
 if (phase === 4) {
+addSplice(32, "2. QAM TRAIN", "1800 Hz carrier trains equalizers for 14.4 kbps full-duplex QAM.");
 carrier.osc.frequency.setValueAtTime(1800, audioCtx.currentTime);
 playTone(600, "triangle", 0.03);
 playTone(3000, "triangle", 0.03);
@@ -469,8 +550,9 @@ carrier.osc.frequency.setValueAtTime(1800 + (Math.random() * 900 - 450), audioCt
 statusText.textContent = "Era 3: V.32bis (14.4 kbps) • 2100 Hz Answer Tone -> 1800 Hz QAM Training";
 });
 document.getElementById("btnV34").addEventListener("click", () => {
-stopAll();
+stopAll(false);
 playHookClick();
+addSplice(4, "1. LINE PROBE", "V.34+ sends a multi-tone frequency comb (450–3150 Hz) to measure copper attenuation.");
 const probes = new Array(450, 750, 1050, 1350, 1650, 1950, 2250, 2550, 2850, 3150);
 for (let i = 0; i < probes.length; i++) {
 playTone(probes[i], "sine", 0.015);
@@ -478,19 +560,24 @@ playTone(probes[i], "sine", 0.015);
 statusText.textContent = "Era 4: V.FC / V.34+ (28.8k–33.6k) • Multi-Tone Copper Line Probing Comb";
 });
 document.getElementById("btnV90").addEventListener("click", () => {
-stopAll();
+stopAll(false);
 playHookClick();
+addSplice(4, "1. OFF-HOOK", "Modem relay seizes the copper pair and dials the ISP access number (e.g., 0845).");
 const bongLow = playTone(1375, "sine", 0.07);
 const bongHigh = playTone(2002, "sine", 0.07);
 let tick = 0;
 stepTimer = setInterval(() => {
 tick += 1;
+if (tick === 3) {
+addSplice(24, "2. HANDSHAKE", "V.8bis / V.90 line probing tests frequency attenuation and checks whether the ISP end is digitally connected.");
+}
 const active = tick % 2 === 1 && tick < 7;
 bongLow.osc.frequency.setValueAtTime(active ? 1375 : 980, audioCtx.currentTime);
 bongHigh.osc.frequency.setValueAtTime(active ? 2002 : 1650, audioCtx.currentTime);
 if (tick >= 7) {
-stopAll();
+stopAll(true);
 initAudio();
+addSplice(48, "3. DATA TX", "Negotiation complete—modem switches to full-duplex PCM constellation data transmission.");
 const bufLen = audioCtx.sampleRate * 2;
 const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
 const ch = buf.getChannelData(0);
@@ -512,109 +599,31 @@ statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 (56 kbps) • Digita
 statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 • Probing Digital Trunk...";
 });
 document.getElementById("btnAdsl").addEventListener("click", () => {
-      }
-function addSplice(barIndex, label) {
-      spliceMarkers.push({ barIndex, label });
-    }
-    const spliceTooltip = document.getElementById("spliceTooltip");
-    function addSplice(barIndex, label, description) {
-      spliceMarkers.push({ barIndex, label, description });
-      spliceTooltip.innerHTML = "<strong style='color:#ff7b29;'>" + label + ":</strong> " + description;
-    }
-      function drawVisualizer() {
-      requestAnimationFrame(drawVisualizer);
-      const w = waveCanvas.width;
-      const h = waveCanvas.height;
-      const midY = h / 2;
-
-      waveCtx.fillStyle = "#0f1214";
-      waveCtx.fillRect(0, 0, w, h);
-
-      const barCount = 72;
-      const step = w / barCount;
-      const dataArray = new Uint8Array(analyser ? analyser.frequencyBinCount : barCount);
-      if (analyser) analyser.getByteTimeDomainData(dataArray);
-
-      // Update active status label
-      const isPlaying = activeNodes.length > 0;
-      vizLabel.textContent = isPlaying ? "Active Carrier Signal" : "Idle (0 Hz)";
-
-      for (let i = 0; i < barCount; i++) {
-        // Amplify quiet 0.08 gain tones by 5x visually so the bars fill the canvas height
-        const rawSample = analyser ? (dataArray[i] - 128) / 128 : 0;
-        const boosted = Math.min(1, Math.abs(rawSample) * 5.5);
-        // Taper amplitude smoothly at left and right edges like the reference waveform
-        const envelope = Math.sin((i / (barCount - 1)) * Math.PI);
-        const amp = isPlaying ? Math.max(3, boosted * (h * 0.85) * envelope) : 2;
-        const x = i * step + step * 0.25;
-
-        // Shadow indigo echo bar slightly offset behind
-        waveCtx.fillStyle = "#2b3570";
-        waveCtx.beginPath();
-        waveCtx.roundRect(x + 2, midY - amp * 0.65, 3, amp * 1.3, 2);
-        waveCtx.fill();
-
-        // Foreground bright cyan pill bar
-        waveCtx.fillStyle = "#67e8f9";
-        waveCtx.beginPath();
-        waveCtx.roundRect(x, midY - amp * 0.5, 3, amp, 2);
-        waveCtx.fill();
-      }
-        // Draw SoundCloud-style vertical splice pins & stage labels
-      for (let m = 0; m < spliceMarkers.length; m++) {
-        const marker = spliceMarkers[m];
-        const mx = marker.barIndex * step + step * 0.4;
-
-        waveCtx.strokeStyle = "#ff7b29";
-        waveCtx.lineWidth = 1.5;
-        waveCtx.beginPath();
-        waveCtx.moveTo(mx, 14);
-        waveCtx.lineTo(mx, h - 6);
-        waveCtx.stroke();
-
-        // Pin head circle
-        waveCtx.fillStyle = "#ff7b29";
-        waveCtx.beginPath();
-        waveCtx.arc(mx, 14, 3.5, 0, Math.PI * 2);
-        waveCtx.fill();
-
-        // Floating stage label badge
-        waveCtx.font = "bold 10px monospace";
-        const textW = waveCtx.measureText(marker.label).width + 8;
-        waveCtx.fillStyle = "rgba(21, 25, 27, 0.9)";
-        waveCtx.fillRect(mx + 5, 6, textW, 15);
-        waveCtx.fillStyle = "#ff9e5e";
-        waveCtx.fillText(marker.label, mx + 9, 17);
-        
-     waveCanvas.addEventListener("click", (e) => {
-      if (spliceMarkers.length === 0) return;
-      const rect = waveCanvas.getBoundingClientRect();
-      // Scale click X to internal 720px canvas coordinate space
-      const clickX = ((e.clientX - rect.left) / rect.width) * waveCanvas.width;
-      const step = waveCanvas.width / 72;
-
-      let closest = null;
-      let minDist = 28; // 28px click hit-radius around each pin
-
-      for (let i = 0; i < spliceMarkers.length; i++) {
-        const markerX = spliceMarkers[i].barIndex * step + step * 0.4;
-        const dist = Math.abs(clickX - markerX);
-        if (dist < minDist) {
-          minDist = dist;
-          closest = spliceMarkers[i];
-        }
-      }
-
-      if (closest) {
-        spliceTooltip.innerHTML = "<strong style='color:#ff7b29;'>" + closest.label + ":</strong> " + closest.description;
-      }
-    });
-    }
-stopAll();
+stopAll(false);
 playHookClick();
+addSplice(4, "1. FILTERED", "ADSL microfilter blocks frequencies below 3.4 kHz; high-speed data runs silently at 25 kHz – 1.1 MHz.");
 statusText.textContent = "Era 6: BT Openworld / Early ADSL • Microfilter Voiceband Silent (25 kHz – 1.1 MHz)";
 });
-document.getElementById("stopBtn").addEventListener("click", stopAll);
-  </script>
+waveCanvas.addEventListener("click", (e) => {
+if (spliceMarkers.length === 0) return;
+const rect = waveCanvas.getBoundingClientRect();
+const clickX = ((e.clientX - rect.left) / rect.width) * waveCanvas.width;
+const step = waveCanvas.width / 72;
+let closest = null;
+let minDist = 28;
+for (let i = 0; i < spliceMarkers.length; i++) {
+const markerX = spliceMarkers[i].barIndex * step + step * 0.4;
+const dist = Math.abs(clickX - markerX);
+if (dist < minDist) {
+minDist = dist;
+closest = spliceMarkers[i];
+}
+}
+if (closest) {
+spliceTooltip.innerHTML = "" + closest.label + ": " + closest.description;
+}
+});
+document.getElementById("stopBtn").addEventListener("click", () => stopAll(false));
+</script>
 </body>
 </html>
