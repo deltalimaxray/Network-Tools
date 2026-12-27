@@ -543,13 +543,13 @@ function addSplice(barIndex, label) {
         // Shadow indigo echo bar slightly offset behind
         waveCtx.fillStyle = "#2b3570";
         waveCtx.beginPath();
-        waveCtx.roundRect(x + 2, midY - amp * 0.65, 3, amp * 1.3,);
+        waveCtx.roundRect(x + 2, midY - amp * 0.65, 3, amp * 1.3, 2);
         waveCtx.fill();
 
         // Foreground bright cyan pill bar
         waveCtx.fillStyle = "#67e8f9";
         waveCtx.beginPath();
-        waveCtx.roundRect(x, midY - amp * 0.5, 3, amp,);
+        waveCtx.roundRect(x, midY - amp * 0.5, 3, amp, 2);
         waveCtx.fill();
       }
         // Draw SoundCloud-style vertical splice pins & stage labels
