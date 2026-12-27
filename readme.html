@@ -208,7 +208,24 @@
 
       <form class="search-form" action="https://google.com" method="get" target="_blank" rel="noopener">
         <input type="text" name="q" placeholder="Search RFCs, C executables, subnetting, or Web Audio..." required />
-        <button type="submit">Search Google</button>
+        <button type="submit" class="gel-orb-btn">
+          <svg width="20" height="20" viewBox="0 0 32 32" xmlns="http://w3.org">
+            <defs>
+              <radialGradient id="orbGlow" cx="35%" cy="25%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+                <stop offset="55%" stop-color="#e2e8f0" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#1a202c" stop-opacity="0.25" />
+              </radialGradient>
+            </defs>
+            <circle cx="16" cy="16" r="15" fill="#ffffff" />
+            <path d="M16 7a9 9 0 0 1 6.1 2.4l-2.6 2.6A5.3 5.3 0 0 0 16 10.6a5.4 5.4 0 1 0 5.1 7.1H16v-3.4h8.8c.1.6.2 1.2.2 1.9 0 5.2-3.5 8.8-9 8.8a9 9 0 0 1 0-18z" fill="#4285F4" />
+            <path d="M8.1 12.1A9 9 0 0 1 16 7v3.6a5.4 5.4 0 0 0-4.8 3l-3.1-1.5z" fill="#EA4335" />
+            <path d="M8.1 19.9l3.1-1.5a5.4 5.4 0 0 0 4.8 3V25a9 9 0 0 1-7.9-5.1z" fill="#34A853" />
+            <path d="M7 16c0-1.4.4-2.7 1.1-3.9l3.1 1.5a5.4 5.4 0 0 0 0 4.8l-3.1 1.5A9 9 0 0 1 7 16z" fill="#FBBC05" />
+            <ellipse cx="16" cy="10" rx="10" ry="5" fill="url(#orbGlow)" />
+          </svg>
+          <span>Search Google</span>
+        </button>
       </form>
     </div>
   </div>
