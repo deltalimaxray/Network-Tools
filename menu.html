@@ -1,46 +1,117 @@
 <style>
+  .nav-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  /* Ribbon-Styled Wrapping Navigation Bar */
   .top-nav {
     display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     align-items: center;
-    gap: 0.2rem;
-    background-color: #1e2326;
-    border: 1px solid #32393e;
+    gap: 0.45rem;
+    background: linear-gradient(180deg, #242a2e 0%, #191d20 100%);
+    border: 1px solid #353d42;
+    border-top: 1px solid #485259;
     border-radius: 10px;
-    padding: 0.4rem 0.5rem;
+    padding: 0.55rem 0.65rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     width: 100%;
-    overflow-x: auto;
   }
+
   .top-nav a {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    color: #93a0a8;
+    gap: 0.38rem;
+    color: #cbd5e1;
     text-decoration: none;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.35rem 0.45rem;
+    padding: 0.42rem 0.72rem;
     border-radius: 6px;
-    border: 1px solid transparent;
+    border: 1px solid #32393e;
+    background: linear-gradient(180deg, #2d3439 0%, #22272b 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.3);
     white-space: nowrap;
     transition: all 0.15s ease;
   }
+
   .top-nav a svg {
     width: 14px;
     height: 14px;
     flex-shrink: 0;
   }
+
   .top-nav a:hover {
-    color: #edf1f4;
-    background-color: #272d31;
+    color: #ffffff;
     border-color: #ff7b29;
+    background: linear-gradient(180deg, #374046 0%, #272d31 100%);
   }
+
   .top-nav a.active {
-    background-color: #ff7b29;
+    background: linear-gradient(180deg, #ff944d 0%, #ff7b29 50%, #e06112 100%);
     color: #15191b;
-    border-color: #ff7b29;
+    border-color: #ff9e5e;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(255, 123, 41, 0.35);
+    font-weight: 700;
   }
+
+  /* Global Gel-Orb Search Strip */
+  .global-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    background: linear-gradient(180deg, #22282c 0%, #1a1e21 100%);
+    border: 1px solid #32393e;
+    border-radius: 10px;
+    padding: 0.55rem 0.75rem;
+    width: 100%;
+  }
+
+  .global-search-bar input[type="text"] {
+    flex: 1;
+    min-width: 200px;
+    background-color: #14181a;
+    border: 1px solid #32393e;
+    color: #edf1f4;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .global-search-bar input[type="text"]:focus {
+    border-color: #63b3ed;
+  }
+
+  /* Glossy 2000s Gel-Orb Google Search Button */
+  .gel-orb-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 1.05rem;
+    border-radius: 999px;
+    border: 1px solid #2b6cb0;
+    background: linear-gradient(180deg, #63b3ed 0%, #3182ce 49%, #2b6cb0 51%, #3182ce 100%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 3px 8px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s, filter 0.15s;
+  }
+
+  .gel-orb-btn:hover { filter: brightness(1.08); }
+  .gel-orb-btn:active { transform: translateY(1px); }
+
   .site-footer {
     margin-top: 0.25rem;
     padding: 0.85rem 1.25rem;
@@ -55,63 +126,88 @@
     font-size: 0.78rem;
     color: #93a0a8;
   }
+
   .footer-group {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
   }
+
   .site-footer a {
     color: #ff7b29;
     text-decoration: none;
     font-weight: 600;
   }
+
   .site-footer a:hover {
     text-decoration: underline;
   }
 </style>
 
-<nav class="top-nav" aria-label="Primary Navigation">
-  <a href="index.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-    Subnet Inspector
-  </a>
-  <a href="calculator.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
-    32-Bit Reduction
-  </a>
-  <a href="generator.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-    Range Walker
-  </a>
-  <a href="visualizer.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-7 6 14 3-7h3"/></svg>
-    EFM Visualizer
-  </a>
-  <a href="modem.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-    Modem Archive
-  </a>
-  <a href="frame.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-    16-Bit Framer
-  </a>
-</nav>
+<div class="nav-wrapper">
+  <nav class="top-nav" aria-label="Primary Navigation">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Subnet Inspector
+    </a>
+    <a href="calculator.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
+      32-Bit Reduction
+    </a>
+    <a href="generator.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      Range Walker
+    </a>
+    <a href="visualizer.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-7 6 14 3-7h3"/></svg>
+      EFM Visualizer
+    </a>
+    <a href="modem.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Modem Archive
+    </a>
+    <a href="frame.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      16-Bit Framer
+    </a>
+    <a href="readme.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Objectives &amp; Freeware
+    </a>
+  </nav>
+
+  <form class="global-search-bar" action="https://google.com" method="get" target="_blank" rel="noopener">
+    <input type="text" name="q" placeholder="Search Google for RFCs, subnetting, C executables, or telecom specs..." required />
+    <button type="submit" class="gel-orb-btn">
+      <svg width="18" height="18" viewBox="0 0 32 32" xmlns="http://w3.org">
+        <defs>
+          <radialGradient id="orbGlow" cx="35%" cy="25%" r="70%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+            <stop offset="55%" stop-color="#e2e8f0" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#1a202c" stop-opacity="0.25" />
+          </radialGradient>
+        </defs>
+        <circle cx="16" cy="16" r="15" fill="#ffffff" />
+        <path d="M16 7a9 9 0 0 1 6.1 2.4l-2.6 2.6A5.3 5.3 0 0 0 16 10.6a5.4 5.4 0 1 0 5.1 7.1H16v-3.4h8.8c.1.6.2 1.2.2 1.9 0 5.2-3.5 8.8-9 8.8a9 9 0 0 1 0-18z" fill="#4285F4" />
+        <path d="M8.1 12.1A9 9 0 0 1 16 7v3.6a5.4 5.4 0 0 0-4.8 3l-3.1-1.5z" fill="#EA4335" />
+        <path d="M8.1 19.9l3.1-1.5a5.4 5.4 0 0 0 4.8 3V25a9 9 0 0 1-7.9-5.1z" fill="#34A853" />
+        <path d="M7 16c0-1.4.4-2.7 1.1-3.9l3.1 1.5a5.4 5.4 0 0 0 0 4.8l-3.1 1.5A9 9 0 0 1 7 16z" fill="#FBBC05" />
+        <ellipse cx="16" cy="10" rx="10" ry="5" fill="url(#orbGlow)" />
+      </svg>
+      <span>Search Google</span>
+    </button>
+  </form>
+</div>
 
 <template id="footer-tpl">
   <footer class="site-footer">
     <div class="footer-group">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff7b29" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-      <span><strong>Raiden Int.</strong> • Network-Tools Sandbox</span>
+      <span><strong>Leashan Int.</strong> • Network-Tools Sandbox</span>
     </div>
     <div class="footer-group">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64c855" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
       <span>Built with <strong>Google AI</strong> • <a href="https://github.com" target="_blank" rel="noopener">GitHub Source</a></span>
     </div>
-  </footer>
-</template>
-
-  <footer class="site-footer">
-    <span>Network-Tools • Client-Side Protocol &amp; Bit-Frame Sandbox</span>
-    <span><a href="https://github.com" target="_blank" rel="noopener">GitHub Repository</a></span>
   </footer>
 </template>
