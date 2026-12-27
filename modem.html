@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UK / US Dial-Up &amp; ISP Legacy Archive Synthesizer</title>
+  <title>GB / US Dial-Up &amp; ISP Legacy Archive Synthesizer</title>
   <style>
     :root {
       --bg-body: #15191b;
@@ -177,7 +177,7 @@
       <div class="header-row">
         <div class="title-main">Copper Line &amp; Modem Era Synthesizer</div>
         <div class="region-switch">
-          <button class="region-btn active" id="btnUk" type="button">GB (BT)</button>
+          <button class="region-btn active" id="btnGb" type="button">GB (BT)</button>
           <button class="region-btn" id="btnUs" type="button">US (Bell)</button>
           <button class="region-btn" id="btnEu" type="button">EU (ETSI)</button>
           <button class="stop-btn" id="stopBtn" type="button">Hang Up</button>
@@ -187,12 +187,12 @@
       <div class="stage-grid">
         <button class="stage-btn" id="btnHook" type="button">
           1. Off-Hook Relay + Exchange Dial Tone
-          <span class="sub" id="dialToneSub">UK BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone</span>
+          <span class="sub" id="dialToneSub">GB BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone</span>
         </button>
 
         <button class="stage-btn" id="btnRing" type="button">
           1b. Exchange Ringing Cadence
-          <span class="sub" id="ringToneSub">UK BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)</span>
+          <span class="sub" id="ringToneSub">GB BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)</span>
         </button>
 
         <button class="stage-btn" id="btnBell103" type="button">
@@ -221,7 +221,7 @@
         </button>
       </div>
 
-      <div class="status-bar" id="statusText">Line State: ON-HOOK (UK BT 50V DC idle line power, 0 Hz audio)</div>
+      <div class="status-bar" id="statusText">Line State: ON-HOOK (GB BT 50V DC idle line power, 0 Hz audio)</div>
     </div>
         <!-- Real-Time Audio Waveform Visualizer Card -->
     <div class="card">
@@ -231,15 +231,15 @@
       </div>
       <canvas id="waveCanvas" width="720" height="110" style="width:100%; height:110px; background:#0f1214; border:1px solid var(--border-color); border-radius:8px; display:block;"></canvas>
     </div>
-    <!-- Chronological UK ISP Legacy SVG Archive -->
+    <!-- Chronological GB ISP Legacy SVG Archive -->
     <div class="card">
       <div class="header-row">
-        <div class="title-main">UK Dial-Up &amp; Early Broadband ISP Archive (Chronological)</div>
+        <div class="title-main">GB Dial-Up &amp; Early Broadband ISP Archive (Chronological)</div>
         <span style="font-size:0.78rem; color:var(--text-muted);">1989 – 2000</span>
       </div>
 
       <div class="isp-grid">
-        <!-- 1. CompuServe (1989 UK) -->
+        <!-- 1. CompuServe (1989 GB) -->
         <div class="isp-card">
           <svg viewBox="0 0 220 54" xmlns="http://w3.org">
             <rect width="220" height="54" rx="5" fill="#0f294a" />
@@ -247,7 +247,7 @@
             <circle cx="28" cy="27" r="6" fill="#facc15" />
             <text x="52" y="33" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="17">CompuServe</text>
           </svg>
-          <div class="isp-meta"><strong>1989 (UK Launch)</strong> • Early dial-up online service &amp; CIS forums via local POPs.</div>
+          <div class="isp-meta"><strong>1989 (GB Launch)</strong> • Early dial-up online service &amp; CIS forums via local POPs.</div>
         </div>
 
         <!-- 2. Demon Internet (1992) -->
@@ -257,16 +257,16 @@
             <polygon points="18,40 28,14 38,40" fill="#ef4444" />
             <text x="48" y="33" fill="#f87171" font-family="Courier New, monospace" font-weight="bold" font-size="18">DEMON.NET</text>
           </svg>
-          <div class="isp-meta"><strong>June 1992</strong> • First UK consumer dial-up ISP ("Tenner a Month" IP access).</div>
+          <div class="isp-meta"><strong>June 1992</strong> • First GB consumer dial-up ISP ("Tenner a Month" IP access).</div>
         </div>
 
-        <!-- 3. AOL UK (1996) -->
+        <!-- 3. AOL GB (1996) -->
         <div class="isp-card">
           <svg viewBox="0 0 220 54" xmlns="http://w3.org">
             <rect width="220" height="54" rx="5" fill="#102a4c" />
             <polygon points="28,11 44,41 12,41" fill="none" stroke="#60a5fa" stroke-width="2.5" />
             <circle cx="28" cy="24" r="4" fill="#fbbf24" />
-            <text x="54" y="34" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="19">AOL UK</text>
+            <text x="54" y="34" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="19">AOL GB</text>
           </svg>
           <div class="isp-meta"><strong>Early 1996</strong> • Famous for ubiquitous free trial CDs &amp; "You've Got Mail".</div>
         </div>
@@ -279,7 +279,7 @@
             <path d="M22 27 L34 27 M28 21 L28 33" stroke="#1b263b" stroke-width="3" />
             <text x="48" y="33" fill="#ff9e5e" font-family="Arial, sans-serif" font-weight="bold" font-size="18">freeserve</text>
           </svg>
-          <div class="isp-meta"><strong>Sept 1998 (Dixons)</strong> • Pioneered UK subscription-free 0845 dial-up.</div>
+          <div class="isp-meta"><strong>Sept 1998 (Dixons)</strong> • Pioneered GB subscription-free 0845 dial-up.</div>
         </div>
 
         <!-- 5. Tesco.net (1999) -->
@@ -301,7 +301,7 @@
             <circle cx="28" cy="27" r="5" fill="#38bdf8" />
             <text x="48" y="33" fill="#e9d5ff" font-family="Arial, sans-serif" font-weight="bold" font-size="16">BT Openworld</text>
           </svg>
-          <div class="isp-meta"><strong>2000</strong> • First mass-market UK 512 kbps ADSL broadband rollout.</div>
+          <div class="isp-meta"><strong>2000</strong> • First mass-market GB 512 kbps ADSL broadband rollout.</div>
         </div>
       </div>
     </div>
@@ -348,8 +348,8 @@ activeNodes[i].disconnect();
 } catch (e) {}
 }
 activeNodes = new Array();
-statusText.textContent = region === "UK"
-? "Line State: ON-HOOK (UK BT 50V DC idle power present, 0 Hz audio)"
+statusText.textContent = region === "GB"
+? "Line State: ON-HOOK (GB BT 50V DC idle power present, 0 Hz audio)"
 : "Line State: ON-HOOK (US Bell 48V DC idle power present, 0 Hz audio)";
 }
 function setRegion(newRegion) {
@@ -399,26 +399,26 @@ return { osc, gain };
 document.getElementById("btnHook").addEventListener("click", () => {
 stopAll();
 playHookClick();
-const highFreq = region === "UK" ? 450 : 440;
+const highFreq = region === "GB" ? 450 : 440;
 playTone(350, "sine", 0.07);
 playTone(highFreq, "sine", 0.07);
-statusText.textContent = region === "UK"
-? "Line State: OFF-HOOK (UK BT 9V DC) • Dial Tone (350 Hz + 450 Hz)"
+statusText.textContent = region === "GB"
+? "Line State: OFF-HOOK (GB BT 9V DC) • Dial Tone (350 Hz + 450 Hz)"
 : "Line State: OFF-HOOK (US Bell 9V DC) • Dial Tone (350 Hz + 440 Hz)";
 });
 document.getElementById("btnRing").addEventListener("click", () => {
 stopAll();
 playHookClick();
-const f1 = region === "UK" ? 400 : 440;
-const f2 = region === "UK" ? 450 : 480;
+const f1 = region === "GB" ? 400 : 440;
+const f2 = region === "GB" ? 450 : 480;
 const t1 = playTone(f1, "sine", 0.06);
 const t2 = playTone(f2, "sine", 0.06);
 let step = 0;
 stepTimer = setInterval(() => {
 step = (step + 1) % 15;
 let on = false;
-if (region === "UK") {
-// UK double ring: 0.4s on, 0.2s off, 0.4s on, 2.0s off
+if (region === "GB") {
+// GB double ring: 0.4s on, 0.2s off, 0.4s on, 2.0s off
 on = step === 0 || step === 1 || step === 3 || step === 4;
 } else {
 // US single ring: 2.0s on, 4.0s off
@@ -427,8 +427,8 @@ on = step < 6;
 t1.gain.gain.setValueAtTime(on ? 0.06 : 0, audioCtx.currentTime);
 t2.gain.gain.setValueAtTime(on ? 0.06 : 0, audioCtx.currentTime);
 }, 200);
-statusText.textContent = region === "UK"
-? "UK BT Ringing Cadence: 400 Hz + 450 Hz (brrr-brrr ... brrr-brrr)"
+statusText.textContent = region === "GB"
+? "GB BT Ringing Cadence: 400 Hz + 450 Hz (brrr-brrr ... brrr-brrr)"
 : "US Bell Ringing Cadence: 440 Hz + 480 Hz (brrrrrrr ... brrrrrrr)";
 });
 document.getElementById("btnBell103").addEventListener("click", () => {
