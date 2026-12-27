@@ -145,6 +145,17 @@
 </head>
 <body>
   <div class="container">
+        <div id="nav-placeholder"></div>
+    <script>
+      fetch("menu.html").then(r => r.text()).then(html => {
+        const box = document.getElementById("nav-placeholder");
+        box.innerHTML = html;
+        const current = location.pathname.split("/").pop() || "index.html";
+        box.querySelectorAll("a").forEach(a => {
+          if (a.getAttribute("href") === current) a.classList.add("active");
+        });
+      });
+    </script>
     <div class="card">
       <div class="header-row">
         <div class="title-main">32-Bit Protocol &amp; Modulo Reduction Calculator</div>
