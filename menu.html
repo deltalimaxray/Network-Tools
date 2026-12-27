@@ -1,4 +1,22 @@
 <style>
+    html, body {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='28' height='28' viewBox='0 0 28 28'><polygon points='2,2 22,11 13,14 18,23 15,25 10,16 4,21' fill='%231e2326' stroke='%2338bdf8' stroke-width='1.5' stroke-linejoin='round'/><polygon points='2,2 11,6 6,11' fill='%23ff7b29'/></svg>") 2 2, auto;
+  }
+
+  a, button, select, input[type="range"] {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='28' height='28' viewBox='0 0 28 28'><polygon points='2,2 22,11 13,14 18,23 15,25 10,16 4,21' fill='%23ff7b29' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/></svg>") 2 2, pointer;
+  }
+
+  #fiberCursorCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  
   .nav-wrapper {
     display: flex;
     flex-direction: column;
@@ -221,3 +239,86 @@
     </div>
   </footer>
 </template>
+
+<script>
+    (function initFiberCursor() {
+      const canvas = document.createElement("canvas");
+      canvas.id = "fiberCursorCanvas";
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const sparks = new Array();
+      let lastX = -100;
+      let lastY = -100;
+
+      window.addEventListener("mousemove", (e) => {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        const speed = Math.hypot(dx, dy);
+
+        if (lastX > 0 && speed > 2) {
+          // Spawn 2-3 directional fiber filaments & dripping sparks per move
+          const count = Math.min(4, Math.ceil(speed / 12));
+          for (let i = 0; i < count; i++) {
+            const isCyan = Math.random() > 0.35;
+            sparks.push({
+              x: e.clientX + (Math.random() * 4 - 2),
+              y: e.clientY + (Math.random() * 4 - 2),
+              vx: -dx * 0.12 + (Math.random() * 1.4 - 0.7),
+              vy: -dy * 0.12 + (Math.random() * 1.2),
+              gravity: 0.08 + Math.random() * 0.07, // Subtle downward drip
+              life: 1.0,
+              decay: 0.025 + Math.random() * 0.02,
+              color: isCyan ? "#38bdf8" : "#ff7b29",
+              len: Math.min(14, 4 + speed * 0.25)
+            });
+          }
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      function renderSparks() {
+        requestAnimationFrame(renderSparks);
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          const prevX = p.x;
+          const prevY = p.y;
+
+          p.vy += p.gravity; // Gravity pulls sparks gently downward
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1.6;
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.moveTo(prevX, prevY);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      renderSparks();
+    })();
+
+</script>
