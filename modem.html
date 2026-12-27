@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dial-Up &amp; Line Progression Synthesizer</title>
+  <style>
+    :root {
+      --bg-body: #15191b;
+      --bg-card: #1e2326;
+      --bg-input: #272d31;
+      --border-color: #32393e;
+      --text-main: #edf1f4;
+      --text-muted: #93a0a8;
+      --accent-orange: #ff7b29;
+      --accent-green: #64c855;
+      --accent-blue: #4ea1f3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title-main { font-size: 1.1rem; font-weight: 700; }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    button {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    button:hover { border-color: var(--accent-orange); }
+    button.stop-btn {
+      background: #3a1d1d;
+      border-color: #7f1d1d;
+      color: #fca5a5;
+      text-align: center;
+      padding: 0.45rem 0.9rem;
+    }
+
+    .sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .status-bar {
+      background: #14181a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-green);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">Copper Line &amp; Modem Era Audio Synthesizer</div>
+        <button class="stop-btn" id="stopBtn" type="button">Hang Up (On-Hook 48V)</button>
+      </div>
+
+      <div class="stage-grid">
+        <button id="btnHook" type="button">
+          1. Off-Hook Relay + Dial Tone
+          <span class="sub">Drops 48V line to 9V DC • 350 Hz + 440 Hz continuous tone</span>
+        </button>
+
+        <button id="btnBell103" type="button">
+          2. Acoustic Coupler / Bell 103 (300 bps)
+          <span class="sub">1962 FSK • Alternates 1070 Hz / 1270 Hz &amp; 2025 Hz / 2225 Hz</span>
+        </button>
+
+        <button id="btnV32" type="button">
+          3. V.32bis Handshake (14.4 kbps)
+          <span class="sub">1991 • 2100 Hz echo-canceller disable + QAM carrier training</span>
+        </button>
+
+        <button id="btnV92" type="button">
+          4. V.90 / V.92 56k Handshake
+          <span class="sub">1998–2000 • V.8bis chirps, probing tones &amp; PCM data hiss</span>
+        </button>
+
+        <button id="btnAdsl" type="button">
+          5. Early Leased Line / ADSL (1999+)
+          <span class="sub">Voiceband silent (&lt;3.4 kHz filtered) • Data at 25 kHz – 1.1 MHz</span>
+        </button>
+      </div>
+
+      <div class="status-bar" id="statusText">Line State: ON-HOOK (48V DC idle power present, 0 Hz audio)</div>
+    </div>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    let activeNodes = new Array();
+    let stepTimer = null;
+
+    const statusText = document.getElementById("statusText");
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function stopAll() {
+      if (stepTimer) {
+        clearInterval(stepTimer);
+        stepTimer = null;
+      }
+      for (let i = 0; i < activeNodes.length; i++) {
+        try {
+          activeNodes[i].stop();
+          activeNodes[i].disconnect();
+        } catch (e) {}
+      }
+      activeNodes = new Array();
+      statusText.textContent = "Line State: ON-HOOK (48V DC idle power present, 0 Hz audio)";
+    }
+
+    function playHookClick() {
+      initAudio();
+      const bufferSize = audioCtx.sampleRate * 0.03;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 180);
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function playTone(freq, type, gainVal) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal || 0.08, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      activeNodes.push(osc);
+      return osc;
+    }
+
+    document.getElementById("btnHook").addEventListener("click", () => {
+      stopAll();
+      playHookClick();
+      playTone(350, "sine", 0.07);
+      playTone(440, "sine", 0.07);
+      statusText.textContent = "Line State: OFF-HOOK (9V DC) • Dial Tone (350 Hz + 440 Hz)";
+    });
+
+    document.getElementById("btnBell103").addEventListener("click", () => {
+      stopAll();
+      playHookClick();
+      const orig = playTone(1070, "sine", 0.08);
+      const ans = playTone(2025, "sine", 0.06);
+      let flip = false;
+      stepTimer = setInterval(() => {
+        flip = !flip;
+        orig.frequency.setValueAtTime(flip ? 1270 : 1070, audioCtx.currentTime);
+        ans.frequency.setValueAtTime(flip ? 2225 : 2025, audioCtx.currentTime);
+      }, 65);
+      statusText.textContent = "Era 2: Bell 103 (300 bps) • FSK Mark/Space Warble (1070/1270 Hz & 2025/2225 Hz)";
+    });
+
+    document.getElementById("btnV32").addEventListener("click", () => {
+      stopAll();
+      playHookClick();
+      const carrier = playTone(2100, "sine", 0.09);
+      let phase = 0;
+      stepTimer = setInterval(() => {
+        phase += 1;
+        if (phase === 4) {
+          carrier.frequency.setValueAtTime(1800, audioCtx.currentTime);
+          playTone(600, "triangle", 0.04);
+          playTone(3000, "triangle", 0.04);
+        } else if (phase > 4) {
+          const jitter = 1800 + (Math.random() * 900 - 450);
+          carrier.frequency.setValueAtTime(jitter, audioCtx.currentTime);
+        }
+      }, 150);
+      statusText.textContent = "Era 3: V.32bis (14.4 kbps) • 2100 Hz Answer Tone -> 1800 Hz QAM Training";
+    });
+
+    document.getElementById("btnV92").addEventListener("click", () => {
+      stopAll();
+      playHookClick();
+      const toneA = playTone(1375, "sine", 0.07);
+      const toneB = playTone(2002, "sine", 0.07);
+      let stage = 0;
+      stepTimer = setInterval(() => {
+        stage += 1;
+        if (stage < 6) {
+          toneA.frequency.setValueAtTime(stage % 2 === 0 ? 1529 : 1375, audioCtx.currentTime);
+          toneB.frequency.setValueAtTime(stage % 2 === 0 ? 2225 : 2002, audioCtx.currentTime);
+        } else if (stage === 6) {
+          stopAll();
+          initAudio();
+          // Filtered white/pink noise simulating 56k PCM constellation hiss
+          const bufLen = audioCtx.sampleRate * 2;
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * 0.06;
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1850;
+          filter.Q.value = 0.7;
+          src.connect(filter);
+          filter.connect(audioCtx.destination);
+          src.start();
+          activeNodes.push(src);
+          statusText.textContent = "Era 4: V.90/V.92 (56 kbps) • Digital PCM Constellation Data Hiss (300–3400 Hz)";
+        }
+      }, 140);
+      statusText.textContent = "Era 4: V.90/V.92 • V.8bis Negotiation & Line Probing...";
+    });
+
+    document.getElementById("btnAdsl").addEventListener("click", () => {
+      stopAll();
+      playHookClick();
+      statusText.textContent = "Era 5: Early ADSL / Leased Line • Audible Voiceband Silent (Carriers at 25 kHz – 1.1 MHz)";
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", stopAll);
+  </script>
+</body>
+</html>
