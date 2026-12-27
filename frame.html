@@ -1,1 +1,313 @@
-waiting..
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16-Bit Internal Frame Builder &amp; Ring-Buffer Log</title>
+  <style>
+    :root {
+      --bg-body: #15191b;
+      --bg-card: #1e2326;
+      --bg-input: #272d31;
+      --border-color: #32393e;
+      --text-main: #edf1f4;
+      --text-muted: #93a0a8;
+      --accent-orange: #ff7b29;
+      --accent-green: #64c855;
+      --accent-blue: #4ea1f3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { overflow-y: scroll; }
+    body { background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-sans); display: flex; justify-content: center; padding: 2rem 1rem; line-height: 1.5; }
+
+    .container { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 1.25rem; }
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem 1.5rem; }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title-main { font-size: 1.1rem; font-weight: 700; }
+
+    .badge {
+      font-size: 0.78rem;
+      background: var(--bg-input);
+      color: var(--accent-orange);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.65rem;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 650px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent-orange); }
+
+    .btn-row { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+    button {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent-orange);
+      color: #15191b;
+      border-color: var(--accent-orange);
+    }
+
+    .frame-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 650px) {
+      .frame-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .f-cell {
+      background: #14181a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.55rem 0.4rem;
+    }
+
+    .f-cell .f-top { font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .f-cell .f-hex { font-weight: 700; }
+
+    .hex-dump {
+      background: #14181a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-green);
+      word-break: break-all;
+    }
+
+    .log-box {
+      background: #14181a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      height: 165px;
+      overflow-y: auto;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="nav-placeholder"></div>
+    <script>
+      fetch("menu.html").then(r => r.text()).then(html => {
+        const box = document.getElementById("nav-placeholder");
+        box.innerHTML = html;
+        const tpl = box.querySelector("#footer-tpl");
+        if (tpl) box.parentElement.appendChild(tpl.content.cloneNode(true));
+        const current = location.pathname.split("/").pop() || "index.html";
+        box.querySelectorAll("a").forEach(a => {
+          if (a.getAttribute("href") === current) a.classList.add("active");
+        });
+      });
+    </script>
+
+    <!-- 16-Bit Frame Constructor Card -->
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">16-Bit Internal Frame Builder (65,536 Endpoint Space)</div>
+        <span class="badge" id="frameLenBadge">Total Frame: 13 Bytes (8B Overhead)</span>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="srcIdInput">Source Module ID (0 – 65535)</label>
+          <input type="number" id="srcIdInput" value="1024" min="0" max="65535" />
+        </div>
+        <div>
+          <label for="dstIdInput">Dest Module ID (0 – 65535)</label>
+          <input type="number" id="dstIdInput" value="4096" min="0" max="65535" />
+        </div>
+        <div>
+          <label for="payloadInput">Flat ASCII Payload</label>
+          <input type="text" id="payloadInput" value="HELLO" maxlength="64" spellcheck="false" />
+        </div>
+      </div>
+
+      <div class="frame-strip" id="frameStrip"></div>
+
+      <div class="hex-dump" id="hexStreamOut">7E 04 00 10 00 00 05 48 45 4C 4C 4F 7F</div>
+
+      <div class="btn-row">
+        <button class="primary" id="dispatchBtn" type="button">Dispatch Frame to Ring-Buffer Log</button>
+        <button id="clearLogBtn" type="button">Clear Log</button>
+      </div>
+    </div>
+
+    <!-- Time-Separated Ring-Buffer Action Log Card -->
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">Time-Separated Ring-Buffer Action Log</div>
+        <span style="font-size:0.78rem; color:var(--text-muted);" id="ringStats">Seq #0 • 0 / 256 Slots</span>
+      </div>
+      <div class="log-box" id="ringLogBox">Ring buffer ready. Click "Dispatch Frame" to record a timestamped uint16 frame...</div>
+    </div>
+  </div>
+
+  <script>
+    const srcIdInput = document.getElementById("srcIdInput");
+    const dstIdInput = document.getElementById("dstIdInput");
+    const payloadInput = document.getElementById("payloadInput");
+    const frameStrip = document.getElementById("frameStrip");
+    const hexStreamOut = document.getElementById("hexStreamOut");
+    const frameLenBadge = document.getElementById("frameLenBadge");
+    const ringLogBox = document.getElementById("ringLogBox");
+    const ringStats = document.getElementById("ringStats");
+
+    const RING_CAPACITY = 256;
+    const ringBuffer = new Array();
+    let seqCounter = 0;
+
+    function clamp16(val) {
+      return Math.max(0, Math.min(65535, Math.floor(Number(val) || 0)));
+    }
+
+    function toHex2(byteVal) {
+      return (byteVal & 0xff).toString(16).toUpperCase().padStart(2, "0");
+    }
+
+    function packFrame() {
+      const src = clamp16(srcIdInput.value);
+      const dst = clamp16(dstIdInput.value);
+      const text = payloadInput.value;
+      const encoder = new TextEncoder();
+      const payloadBytes = encoder.encode(text);
+      const len = payloadBytes.length;
+
+      const frame = new Uint8Array(8 + len);
+      frame[0] = 0x7e;
+      frame[1] = (src >> 8) & 0xff;
+      frame[2] = src & 0xff;
+      frame[3] = (dst >> 8) & 0xff;
+      frame[4] = dst & 0xff;
+      frame[5] = (len >> 8) & 0xff;
+      frame[6] = len & 0xff;
+      frame.set(payloadBytes, 7);
+      frame[7 + len] = 0x7f;
+
+      return { src, dst, len, payloadBytes, frame };
+    }
+
+    function updatePreview() {
+      const { src, dst, len, payloadBytes, frame } = packFrame();
+      frameLenBadge.textContent = "Total Frame: " + frame.length + " Bytes (8B Overhead)";
+
+      const cells = new Array(
+        { top: "1. SOF (1B)", hex: "0x7E", color: "#ff7b29" },
+        { top: "2. Src ID (2B)", hex: "0x" + src.toString(16).toUpperCase().padStart(4, "0"), color: "#4ea1f3" },
+        { top: "3. Dst ID (2B)", hex: "0x" + dst.toString(16).toUpperCase().padStart(4, "0"), color: "#4ea1f3" },
+        { top: "4. Length (2B)", hex: len + " B", color: "#edf1f4" },
+        { top: "5. Payload", hex: len + " Bytes", color: "#64c855" },
+        { top: "6. EOF (1B)", hex: "0x7F", color: "#ff7b29" }
+      );
+
+      frameStrip.innerHTML = cells.map((c) =>
+        '<div class="f-cell"><div class="f-top">' + c.top + '</div><div class="f-hex" style="color:' + c.color + ';">' + c.hex + '</div></div>'
+      ).join("");
+
+      const hexList = new Array();
+      for (let i = 0; i < frame.length; i++) {
+        hexList.push(toHex2(frame[i]));
+      }
+      hexStreamOut.textContent = hexList.join(" ");
+    }
+
+    document.getElementById("dispatchBtn").addEventListener("click", () => {
+      const { src, dst, len, frame } = packFrame();
+      seqCounter += 1;
+      const clockMs = performance.now().toFixed(2);
+      const hexPreview = Array.from(frame).map(toHex2).join(" ");
+
+      const entry = {
+        seq: seqCounter,
+        clockMs: clockMs,
+        srcHex: "0x" + src.toString(16).toUpperCase().padStart(4, "0"),
+        dstHex: "0x" + dst.toString(16).toUpperCase().padStart(4, "0"),
+        bytes: frame.length,
+        rawHex: hexPreview
+      };
+
+      if (ringBuffer.length >= RING_CAPACITY) {
+        ringBuffer.shift();
+      }
+      ringBuffer.push(entry);
+
+      if (seqCounter === 1) ringLogBox.textContent = "";
+
+      const row = document.createElement("div");
+      row.textContent =
+        "[SEQ #" + entry.seq + " | T+" + entry.clockMs + "ms] " +
+      entry.srcHex + " -> " + entry.dstHex + " (" + entry.bytes + "B) :: " + entry.rawHex;
+      ringLogBox.prepend(row);
+        ringStats.textContent = "Seq #" + seqCounter + " • " + ringBuffer.length + " / " + RING_CAPACITY + " Slots";
+      });
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+    ringBuffer.length = 0;
+      seqCounter = 0;
+      ringLogBox.textContent = "Ring buffer cleared.";
+      ringStats.textContent = "Seq #0 • 0 / " + RING_CAPACITY + " Slots";
+    });
+    srcIdInput.addEventListener("input", updatePreview);
+    dstIdInput.addEventListener("input", updatePreview);
+    payloadInput.addEventListener("input", updatePreview);
+    updatePreview();
+  </script>
+ </body>
+</html>
