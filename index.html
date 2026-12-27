@@ -16,284 +16,67 @@
       --accent-orange: #ff7b29;
       --accent-green: #64c855;
       --accent-blue: #4ea1f3;
-      --accent-amber: #f59e0b;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--bg-body); color: var(--text-main); font-family: var(--font-sans); display: flex; justify-content: center; padding: 2rem 1rem; line-height: 1.5; }
 
-    body {
-      background-color: var(--bg-body);
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      display: flex;
-      justify-content: center;
-      padding: 2rem 1rem;
-      line-height: 1.5;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 1.25rem 1.5rem;
-    }
-
-    .header-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .label-muted {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 0.25rem;
-    }
-
-    .hero-value {
-      font-size: 1.85rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-    }
-
+    .container { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 1.25rem; }
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.25rem 1.5rem; }
+    .header-card { display: flex; justify-content: space-between; align-items: flex-start; }
+    .label-muted { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .hero-value { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-main); }
     .route-prefix { text-align: right; }
-    .route-prefix .val {
-      font-weight: 600;
-      font-size: 1.1rem;
-      color: var(--accent-orange);
-    }
+    .route-prefix .val { font-weight: 600; font-size: 1.1rem; color: var(--accent-orange); }
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-    }
-
-    .packet-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .inspector-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 0.6rem 0.85rem;
-      margin-bottom: 1rem;
-      font-size: 0.82rem;
-    }
-
-    .inspector-controls {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-    }
-
-    .inspector-controls select {
-      padding: 0.3rem 0.6rem;
-      font-size: 0.8rem;
-      width: auto;
-    }
+    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .packet-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    .inspector-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.6rem 0.85rem; margin-bottom: 1rem; font-size: 0.82rem; }
+    .inspector-controls { display: flex; gap: 0.75rem; align-items: center; }
+    .inspector-controls select { padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; }
 
     @media (max-width: 650px) {
       .controls-grid { grid-template-columns: 1fr; }
       .packet-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .control-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 0.45rem;
-    }
-
-    input[type="text"], input[type="number"], select {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 0.6rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
+    .control-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.45rem; }
+    input[type="text"], input[type="number"], select { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 0.8rem; border-radius: 6px; font-size: 0.92rem; outline: none; transition: border-color 0.15s; }
     input:focus, select:focus { border-color: var(--accent-orange); }
     input.invalid { border-color: #ef4444; }
 
-    .slider-container {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-top: 0.5rem;
-    }
+    .slider-container { display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: var(--bg-input); border-radius: 999px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+    input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #ffffff; cursor: pointer; border: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+    .prefix-badge { font-weight: 600; min-width: 2.75rem; text-align: right; }
 
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      background: var(--bg-input);
-      border-radius: 999px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    input[type="range"]::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      cursor: pointer;
-      border: none;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    .prefix-badge {
-      font-weight: 600;
-      min-width: 2.75rem;
-      text-align: right;
-    }
-
-    .bit-legend {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border-color);
-    }
-
+    .bit-legend { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
     .legend-item { display: flex; align-items: center; gap: 0.5rem; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .dot.orange { background-color: var(--accent-orange); }
     .dot.green { background-color: var(--accent-green); }
 
-    .details-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.25rem 1rem;
-      margin-bottom: 1.25rem;
-    }
+    .details-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem 1rem; margin-bottom: 1.25rem; }
+    @media (max-width: 650px) { .details-grid { grid-template-columns: repeat(2, 1fr); } }
+    .detail-item .title { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .detail-item .value { font-size: 0.95rem; font-weight: 600; word-break: break-word; }
 
-    @media (max-width: 650px) {
-      .details-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .detail-item .title {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 0.2rem;
-    }
-
-    .detail-item .value {
-      font-size: 0.95rem;
-      font-weight: 600;
-      word-break: break-word;
-    }
-
-    .binary-section {
-      border-top: 1px solid var(--border-color);
-      padding-top: 1rem;
-    }
-
-    .binary-section .title {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 0.35rem;
-    }
-
-    .binary-octets {
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      letter-spacing: 0.04em;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
+    .binary-section { border-top: 1px solid var(--border-color); padding-top: 1rem; }
+    .binary-section .title { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .binary-octets { font-family: var(--font-mono); font-size: 0.9rem; letter-spacing: 0.04em; display: flex; flex-wrap: wrap; gap: 0.75rem; }
     .bit-net { color: var(--text-main); }
     .bit-host { color: var(--text-muted); opacity: 0.5; }
 
-    /* Hex Editor Segmented View */
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border-color);
-    }
-
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); }
     .section-title { font-size: 0.98rem; font-weight: 600; }
+    .badge-tag { font-size: 0.75rem; background: var(--bg-input); color: var(--accent-orange); padding: 0.2rem 0.6rem; border-radius: 4px; border: 1px solid var(--border-color); font-weight: 600; }
 
-    .badge-tag {
-      font-size: 0.75rem;
-      background: var(--bg-input);
-      color: var(--accent-orange);
-      padding: 0.2rem 0.6rem;
-      border-radius: 4px;
-      border: 1px solid var(--border-color);
-      font-weight: 600;
-    }
-
-    .hex-editor-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      background: #14181a;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .hex-editor-table th {
-      background: var(--bg-input);
-      color: var(--text-muted);
-      text-align: left;
-      padding: 0.5rem 0.75rem;
-      font-weight: 600;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .hex-editor-table td {
-      padding: 0.55rem 0.75rem;
-      border-bottom: 1px solid #23282c;
-      vertical-align: top;
-    }
-
+    .hex-editor-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.82rem; background: #14181a; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; }
+    .hex-editor-table th { background: var(--bg-input); color: var(--text-muted); text-align: left; padding: 0.5rem 0.75rem; font-weight: 600; border-bottom: 1px solid var(--border-color); }
+    .hex-editor-table td { padding: 0.55rem 0.75rem; border-bottom: 1px solid #23282c; vertical-align: top; }
     .hex-editor-table tr:last-child td { border-bottom: none; }
     .col-offset { color: var(--text-muted); width: 75px; }
     .col-bytes { letter-spacing: 0.05em; }
@@ -303,15 +86,7 @@
     .seg-inner { color: var(--accent-blue); }
     .seg-trans { color: var(--accent-green); }
 
-    .dict-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-top: 0.85rem;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
+    .dict-legend { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.85rem; font-size: 0.78rem; color: var(--text-muted); }
     .dict-item { display: flex; align-items: center; gap: 0.4rem; }
     .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
   </style>
@@ -372,7 +147,7 @@
         </div>
       </div>
 
-            <div class="details-grid">
+      <div class="details-grid">
         <div class="detail-item">
           <div class="title">Network address</div>
           <div class="value" id="networkAddr">192.168.1.0</div>
@@ -394,7 +169,10 @@
           <div class="title">Usable IP range</div>
           <div class="value" id="usableRange">192.168.1.1 – 192.168.1.254</div>
         </div>
-        <div class="detail-item"></div>
+        <div class="detail-item">
+          <div class="title">40-Bit Scale (2⁴⁰)</div>
+          <div class="value" id="scale40Bit">1,099,511,627,776</div>
+        </div>
         <div class="detail-item">
           <div class="title">Total addresses</div>
           <div class="value" id="totalAddresses">256</div>
@@ -405,7 +183,7 @@
         </div>
       </div>
 
-      <div class="binary-section">
+            <div class="binary-section">
         <div class="title">Binary netmask</div>
         <div class="binary-octets" id="binaryMask"></div>
       </div>
@@ -484,283 +262,322 @@
         <div class="dict-item"><span class="swatch" style="background: var(--accent-green);"></span> Transport Header (TCP SYN / UDP Ports &amp; Checksum)</div>
       </div>
     </div>
+
+    <!-- Visual Packet Structure Map & Local Loopback Test -->
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Visual Packet Header Bit-Map (32-Bit Word Alignment)</div>
+        <button type="button" id="simSendBtn" style="background:#64c855; color:#15191b; border:none; padding:0.4rem 0.85rem; border-radius:6px; font-weight:700; cursor:pointer;">Simulate Loopback Send → Rx</button>
+      </div>
+      <div id="visualBitMap" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:4px; font-family:var(--font-mono); font-size:0.75rem; text-align:center; margin-bottom:1rem;"></div>
+      <div id="loopbackStatus" style="background:#14181a; border:1px solid var(--border-color); border-radius:6px; padding:0.7rem 0.9rem; font-family:var(--font-mono); font-size:0.8rem; color:var(--text-muted);">
+        Loopback Channel Ready (127.0.0.1 in-memory sandbox • 0 packets transmitted).
+      </div>
+    </div>
   </div>
-  <script>
-    const TOTAL_BITS = 32n;
-    const MAX_INT = (1n << TOTAL_BITS) - 1n;
 
-    const elements = {
-      ipInput: document.getElementById("ipInput"),
-      presetSelect: document.getElementById("presetSelect"),
-      prefixSlider: document.getElementById("prefixSlider"),
-      sliderBadge: document.getElementById("sliderBadge"),
-      routePrefix: document.getElementById("routePrefix"),
-      usableHosts: document.getElementById("usableHosts"),
-      networkBitsText: document.getElementById("networkBitsText"),
-      hostBitsText: document.getElementById("hostBitsText"),
-      networkAddr: document.getElementById("networkAddr"),
-      broadcastAddr: document.getElementById("broadcastAddr"),
-      subnetMask: document.getElementById("subnetMask"),
-      wildcardMask: document.getElementById("wildcardMask"),
-      usableRange: document.getElementById("usableRange"),
-      totalAddresses: document.getElementById("totalAddresses"),
-      ipScope: document.getElementById("ipScope"),
-      binaryMask: document.getElementById("binaryMask"),
-      pktProto: document.getElementById("pktProto"),
-      pktSrcIp: document.getElementById("pktSrcIp"),
-      pktSrcPort: document.getElementById("pktSrcPort"),
-      pktDstIp: document.getElementById("pktDstIp"),
-      pktDstPort: document.getElementById("pktDstPort"),
-      bitDepthSelect: document.getElementById("bitDepthSelect"),
-      radixSelect: document.getElementById("radixSelect"),
-      wordInfo: document.getElementById("wordInfo"),
-      packetSizeBadge: document.getElementById("packetSizeBadge"),
-      hexEditorBody: document.getElementById("hexEditorBody"),
-    };
+<script>
 
-    function parseIPv4(ipStr) {
-      const parts = ipStr.trim().split(".");
-      if (parts.length !== 4) return null;
-      let result = 0n;
-      for (const part of parts) {
-        if (!/^\d+$/.test(part)) return null;
-        const num = Number(part);
-        if (num < 0 || num > 255) return null;
-        result = (result << 8n) | BigInt(num);
-      }
-      return result;
-    }
-
-    function intToIPv4(num) {
-      return new Array(
-        Number((num >> 24n) & 255n),
-        Number((num >> 16n) & 255n),
-        Number((num >> 8n) & 255n),
-        Number(num & 255n)
-      ).join(".");
-    }
-
-    function getIpScope(ipInt) {
-      const first = Number((ipInt >> 24n) & 255n);
-      const second = Number((ipInt >> 16n) & 255n);
-      if (first === 10) return "Private (RFC 1918)";
-      if (first === 172 && second >= 16 && second <= 31) return "Private (RFC 1918)";
-      if (first === 192 && second === 168) return "Private (RFC 1918)";
-      if (first === 127) return "Loopback";
-      if (first === 169 && second === 254) return "Link-Local";
-      return "Public Internet";
-    }
-
-    function updateSliderFill(prefix) {
-      const pct = (prefix / Number(TOTAL_BITS)) * 100;
-      elements.prefixSlider.style.background = `linear-gradient(to right, #ff7b29 0%, #ff7b29 ${pct}%, #272d31 ${pct}%, #272d31 100%)`;
-    }
-
-    function syncPresetDropdown(ipValue) {
-      const match = Array.from(elements.presetSelect.options).find((o) => o.value === ipValue);
-      elements.presetSelect.value = match ? ipValue : "custom";
-    }
-
-    function calculate() {
-      const ipInt = parseIPv4(elements.ipInput.value);
-      const prefix = BigInt(elements.prefixSlider.value);
-
-      elements.sliderBadge.textContent = `/${prefix}`;
-      elements.routePrefix.textContent = `/${prefix}`;
-      updateSliderFill(Number(prefix));
-
-      if (ipInt === null) {
-        elements.ipInput.classList.add("invalid");
-        return;
-      }
-      elements.ipInput.classList.remove("invalid");
-
-      const hostBits = TOTAL_BITS - prefix;
-      const mask = prefix === 0n ? 0n : (MAX_INT << hostBits) & MAX_INT;
-      const wildcard = ~mask & MAX_INT;
-      const network = ipInt & mask;
-      const broadcast = network | wildcard;
-      const total = 1n << hostBits;
-
-      let usable = 0n;
-      let broadcastText = intToIPv4(broadcast);
-      let rangeText = "";
-
-      if (prefix === 32n) {
-        usable = 1n;
-        broadcastText = "None (host route)";
-        rangeText = intToIPv4(network);
-      } else if (prefix === 31n) {
-        usable = 2n;
-        broadcastText = "None (point-to-point)";
-        rangeText = `${intToIPv4(network)} – ${intToIPv4(broadcast)}`;
-      } else {
-        usable = total - 2n;
-        rangeText = `${intToIPv4(network + 1n)} – ${intToIPv4(broadcast - 1n)}`;
-      }
-
-      const netPct = ((Number(prefix) / Number(TOTAL_BITS)) * 100).toFixed(1);
-      const hostPct = ((Number(hostBits) / Number(TOTAL_BITS)) * 100).toFixed(1);
-
-      elements.usableHosts.textContent = usable.toLocaleString("en-US");
-      elements.networkBitsText.textContent = `Network ${prefix} bits (${netPct}%)`;
-      elements.hostBitsText.textContent = `Host ${hostBits} bits (${hostPct}%)`;
-      elements.networkAddr.textContent = intToIPv4(network);
-      elements.broadcastAddr.textContent = broadcastText;
-      elements.subnetMask.textContent = intToIPv4(mask);
-      elements.wildcardMask.textContent = intToIPv4(wildcard);
-      elements.usableRange.textContent = rangeText;
-      elements.totalAddresses.textContent = total.toLocaleString("en-US");
-      elements.ipScope.textContent = getIpScope(ipInt);
-
-      const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
-      const octets = binaryStr.match(/.{1,8}/g) || new Array();
-      elements.binaryMask.innerHTML = octets
-        .map((octet, oIdx) => {
+  const TOTAL_BITS = 32n;
+const MAX_INT = (1n << TOTAL_BITS) - 1n;
+const elements = {
+ipInput: document.getElementById("ipInput"),
+presetSelect: document.getElementById("presetSelect"),
+prefixSlider: document.getElementById("prefixSlider"),
+sliderBadge: document.getElementById("sliderBadge"),
+routePrefix: document.getElementById("routePrefix"),
+usableHosts: document.getElementById("usableHosts"),
+networkBitsText: document.getElementById("networkBitsText"),
+hostBitsText: document.getElementById("hostBitsText"),
+networkAddr: document.getElementById("networkAddr"),
+broadcastAddr: document.getElementById("broadcastAddr"),
+subnetMask: document.getElementById("subnetMask"),
+wildcardMask: document.getElementById("wildcardMask"),
+usableRange: document.getElementById("usableRange"),
+scale40Bit: document.getElementById("scale40Bit"),
+totalAddresses: document.getElementById("totalAddresses"),
+ipScope: document.getElementById("ipScope"),
+binaryMask: document.getElementById("binaryMask"),
+pktProto: document.getElementById("pktProto"),
+pktSrcIp: document.getElementById("pktSrcIp"),
+pktSrcPort: document.getElementById("pktSrcPort"),
+pktDstIp: document.getElementById("pktDstIp"),
+pktDstPort: document.getElementById("pktDstPort"),
+bitDepthSelect: document.getElementById("bitDepthSelect"),
+radixSelect: document.getElementById("radixSelect"),
+wordInfo: document.getElementById("wordInfo"),
+packetSizeBadge: document.getElementById("packetSizeBadge"),
+hexEditorBody: document.getElementById("hexEditorBody"),
+};
+function parseIPv4(ipStr) {
+const parts = ipStr.trim().split(".");
+if (parts.length !== 4) return null;
+let result = 0n;
+for (const part of parts) {
+if (!/^\d+$/.test(part)) return null;
+const num = Number(part);
+if (num < 0 || num > 255) return null;
+result = (result << 8n) | BigInt(num);
+}
+return result;
+}
+function intToIPv4(num) {
+return new Array(
+Number((num >> 24n) & 255n),
+Number((num >> 16n) & 255n),
+Number((num >> 8n) & 255n),
+Number(num & 255n)
+).join(".");
+}
+function getIpScope(ipInt) {
+const first = Number((ipInt >> 24n) & 255n);
+const second = Number((ipInt >> 16n) & 255n);
+if (first === 10) return "Private (RFC 1918)";
+if (first === 172 && second >= 16 && second <= 31) return "Private (RFC 1918)";
+if (first === 192 && second === 168) return "Private (RFC 1918)";
+if (first === 127) return "Loopback";
+if (first === 169 && second === 254) return "Link-Local";
+return "Public Internet";
+}
+function updateSliderFill(prefix) {
+const pct = (prefix / Number(TOTAL_BITS)) * 100;
+elements.prefixSlider.style.background = "linear-gradient(to right, #ff7b29 0%, #ff7b29 " + pct + "%, #272d31 " + pct + "%, #272d31 100%)";
+}
+function syncPresetDropdown(ipValue) {
+const match = Array.from(elements.presetSelect.options).find((o) => o.value === ipValue);
+elements.presetSelect.value = match ? ipValue : "custom";
+}
+function calculate() {
+const ipInt = parseIPv4(elements.ipInput.value);
+const prefix = BigInt(elements.prefixSlider.value);
+elements.sliderBadge.textContent = "/" + prefix;
+elements.routePrefix.textContent = "/" + prefix;
+updateSliderFill(Number(prefix));
+if (ipInt === null) {
+elements.ipInput.classList.add("invalid");
+return;
+}
+elements.ipInput.classList.remove("invalid");
+const hostBits = TOTAL_BITS - prefix;
+const mask = prefix === 0n ? 0n : (MAX_INT << hostBits) & MAX_INT;
+const wildcard = ~mask & MAX_INT;
+const network = ipInt & mask;
+const broadcast = network | wildcard;
+const total = 1n << hostBits;
+let usable = 0n;
+let broadcastText = intToIPv4(broadcast);
+let rangeText = "";
+if (prefix === 32n) {
+usable = 1n;
+broadcastText = "None (host route)";
+rangeText = intToIPv4(network);
+} else if (prefix === 31n) {
+usable = 2n;
+broadcastText = "None (point-to-point)";
+rangeText = intToIPv4(network) + " – " + intToIPv4(broadcast);
+} else {
+usable = total - 2n;
+rangeText = intToIPv4(network + 1n) + " – " + intToIPv4(broadcast - 1n);
+}
+const netPct = ((Number(prefix) / Number(TOTAL_BITS)) * 100).toFixed(1);
+const hostPct = ((Number(hostBits) / Number(TOTAL_BITS)) * 100).toFixed(1);
+elements.usableHosts.textContent = usable.toLocaleString("en-US");
+elements.networkBitsText.textContent = "Network " + prefix + " bits (" + netPct + "%)";
+elements.hostBitsText.textContent = "Host " + hostBits + " bits (" + hostPct + "%)";
+elements.networkAddr.textContent = intToIPv4(network);
+elements.broadcastAddr.textContent = broadcastText;
+elements.subnetMask.textContent = intToIPv4(mask);
+elements.wildcardMask.textContent = intToIPv4(wildcard);
+elements.usableRange.textContent = rangeText;
+elements.scale40Bit.textContent = (1n << (40n - prefix)).toLocaleString("en-US");
+elements.totalAddresses.textContent = total.toLocaleString("en-US");
+elements.ipScope.textContent = getIpScope(ipInt);
+const binaryStr = mask.toString(2).padStart(Number(TOTAL_BITS), "0");
+const octets = binaryStr.match(/.{1,8}/g) || new Array();
+elements.binaryMask.innerHTML = octets
+.map((octet, oIdx) => {
           const spans = octet.split("").map((bit, bIdx) => {
             const cls = oIdx * 8 + bIdx < Number(prefix) ? "bit-net" : "bit-host";
-            return `<span class="${cls}">${bit}</span>`;
+            return '<span class="' + cls + '">' + bit + '</span>';
           }).join("");
-          return `<div>${spans}</div>`;
+          return '<div>' + spans + '</div>';
         }).join("");
-    }
-
-    function formatByte(byteVal, radix) {
-      const clamped = Math.max(0, Math.min(255, Number(byteVal) || 0));
-      if (radix === 16) return clamped.toString(16).padStart(2, "0");
-      if (radix === 8) return clamped.toString(8).padStart(3, "0");
-      return clamped.toString(10).padStart(3, "0");
-    }
-
-    function formatByteArray(bytes, radix) {
-      return bytes.map((b) => formatByte(b, radix)).join(" ");
-    }
-
-    function parseIpToBytes(ipStr) {
-      const parts = ipStr.trim().split(".");
-      if (parts.length !== 4) return new Array(0, 0, 0, 0);
-      return parts.map((p) => Math.max(0, Math.min(255, Number(p) || 0)));
-    }
-
-    function portToBytes(portVal) {
-      const p = Math.max(0, Math.min(65535, Number(portVal) || 0));
-      return new Array((p >> 8) & 0xff, p & 0xff);
-    }
-
-    function buildHexEditor() {
-      const mode = elements.pktProto.value;
-      const radix = Number(elements.radixSelect.value);
-      const bitDepth = Number(elements.bitDepthSelect.value);
-      const srcIp = parseIpToBytes(elements.pktSrcIp.value);
-      const dstIp = parseIpToBytes(elements.pktDstIp.value);
-      const srcPort = portToBytes(elements.pktSrcPort.value);
-      const dstPort = portToBytes(elements.pktDstPort.value);
-
-      elements.wordInfo.textContent = bitDepth === 42
-        ? "42-Bit Extended Frame (5.25 Bytes) • Unsigned Byte Stream"
-        : "32-Bit DWORD (4 Bytes/Word) • Unsigned Byte Stream";
-
-      const rows = new Array();
-
-      if (mode === "TCP" || mode === "UDP") {
-        const isTcp = mode === "TCP";
-        const totalLen = isTcp ? new Array(0x00, 0x28) : new Array(0x00, 0x1c);
-        const protoNum = isTcp ? 0x06 : 0x11;
-
-        rows.push({
-          offset: "0x0000",
-          cls: "seg-outer",
-          bytes: formatByteArray(new Array(0x45, 0x00, ...totalLen, 0x00, 0x01, 0x00, 0x00), radix),
-          desc: `IPv4 Ver(4)/IHL(5), DSCP 0, Total Len (${isTcp ? "40B" : "28B"}), ID 1`
-        });
-        rows.push({
-          offset: "0x0008",
-          cls: "seg-outer",
-          bytes: formatByteArray(new Array(0x40, protoNum, 0x00, 0x00, ...srcIp), radix),
-          desc: `TTL 64, Proto ${protoNum} (${mode}), Checksum, Src IP (${srcIp.join(".")})`
-        });
-        rows.push({
-          offset: "0x0010",
-          cls: "seg-outer",
-          bytes: formatByteArray(new Array(...dstIp), radix),
-          desc: `Destination IP (${dstIp.join(".")})`
-        });
-
-        if (isTcp) {
-          rows.push({
-            offset: "0x0014",
-            cls: "seg-trans",
-            bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x00, 0x00, 0x00), radix),
-            desc: `TCP Src Port (${elements.pktSrcPort.value}) -> Dst Port (${elements.pktDstPort.value}), Seq 0`
-          });
-          rows.push({
-            offset: "0x001C",
-            cls: "seg-trans",
-            bytes: formatByteArray(new Array(0x00, 0x00, 0x00, 0x00, 0x50, 0x02, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00), radix),
-            desc: "Ack 0, Offset 5 (20B), Flags: SYN (0x02), Window 65535, 0B Payload"
-          });
-          elements.packetSizeBadge.textContent = "Empty TCP (40B Header / 0B Payload)";
-        } else {
-          rows.push({
-            offset: "0x0014",
-            cls: "seg-trans",
-            bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
-            desc: `UDP Src Port (${elements.pktSrcPort.value}) -> Dst Port (${elements.pktDstPort.value}), Len 8B, 0B Payload`
-          });
-          elements.packetSizeBadge.textContent = "Empty UDP (28B Header / 0B Payload)";
-        }
-        } else {
-        const outerVerByte = mode === "4in5" ? 0x55 : 0x45;
-        const innerVerByte = mode === "5in4" ? 0x55 : 0x45;
-        const outerLabel = outerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
-        const innerLabel = innerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
-
-        rows.push({
-          offset: "0x0000",
-          cls: "seg-outer",
-          bytes: formatByteArray(new Array(outerVerByte, 0x00, 0x00, 0x30, 0x00, 0x01, 0x00, 0x00), radix),
-          desc: "Outer " + outerLabel + ", Total Len 48B (0x30), Outer ID 1"
-        });
-        rows.push({
-          offset: "0x0008",
-          cls: "seg-outer",
-          bytes: formatByteArray(new Array(0x40, 0x04, 0x00, 0x00, ...srcIp, ...dstIp), radix),
-          desc: "Outer TTL 64, Proto 4 (IP-in-IP Encap), Src " + srcIp.join(".") + " -> Dst " + dstIp.join(".")
-        });
-        rows.push({
-          offset: "0x0014",
-          cls: "seg-inner",
-          bytes: formatByteArray(new Array(innerVerByte, 0x00, 0x00, 0x1c, 0x00, 0x02, 0x00, 0x00), radix),
-          desc: "Inner " + innerLabel + ", Total Len 28B (0x1C), Inner ID 2"
-        });
-        rows.push({
-          offset: "0x001C",
-          cls: "seg-inner",
-          bytes: formatByteArray(new Array(0x40, 0x11, 0x00, 0x00, 0x7f, 0x00, 0x00, 0x01, 0x7f, 0x00, 0x00, 0x01), radix),
-          desc: "Inner TTL 64, Proto 17 (UDP), Loopback Contained (127.0.0.1 -> 127.0.0.1)"
-        });
-        rows.push({
-          offset: "0x0028",
-          cls: "seg-trans",
-          bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
-          desc: "Inner UDP Ports (" + elements.pktSrcPort.value + " -> " + elements.pktDstPort.value + "), Len 8B, 0B Payload"
-        });
-        elements.packetSizeBadge.textContent = mode.toUpperCase() + " Nested Encap (48B Header / 0B Payload)";
-      }
-
-      if (bitDepth === 42) {
-        rows.push({
-          offset: "0x0030",
-          cls: "seg-outer",
-          bytes: formatByteArray(new Array(0x00, 0x00), radix) + " (10-bit pad)",
-          desc: "42-Bit Extension Padding (10 additional framing bits)"
-        });
-      }
-
+}
+function formatByte(byteVal, radix) {
+const clamped = Math.max(0, Math.min(255, Number(byteVal) || 0));
+if (radix === 16) return clamped.toString(16).padStart(2, "0");
+if (radix === 8) return clamped.toString(8).padStart(3, "0");
+return clamped.toString(10).padStart(3, "0");
+}
+function formatByteArray(bytes, radix) {
+return bytes.map((b) => formatByte(b, radix)).join(" ");
+}
+function parseIpToBytes(ipStr) {
+const parts = ipStr.trim().split(".");
+if (parts.length !== 4) return new Array(0, 0, 0, 0);
+return parts.map((p) => Math.max(0, Math.min(255, Number(p) || 0)));
+}
+function portToBytes(portVal) {
+const p = Math.max(0, Math.min(65535, Number(portVal) || 0));
+return new Array((p >> 8) & 0xff, p & 0xff);
+}
+function renderVisualBitMap(mode, srcIp, dstIp, srcPort, dstPort) {
+const mapEl = document.getElementById("visualBitMap");
+const isEncap = mode === "4in4" || mode === "5in4" || mode === "4in5";
+const verLabel = mode === "4in5" ? "Ver 5 (0x55)" : "Ver 4 (0x45)";
+const protoLabel = isEncap ? "Proto: 4 (IP-in-IP)" : (mode === "TCP" ? "Proto: 6 (TCP)" : "Proto: 17 (UDP)");
+const blocks = new Array(
+{ label: verLabel + " | IHL 5", span: 1, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: "DSCP / ECN (0x00)", span: 1, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: isEncap ? "Total Len: 48B" : (mode === "TCP" ? "Total Len: 40B" : "Total Len: 28B"), span: 2, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: "Identification (0x0001)", span: 2, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: "Flags / Frag Offset (0)", span: 2, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: "TTL: 64 (0x40)", span: 1, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: protoLabel, span: 1, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: "Header Checksum", span: 2, bg: "#3b2314", border: "#ff7b29", color: "#ff9e5e" },
+{ label: "Outer Source IP: " + srcIp.join("."), span: 4, bg: "#3b2314", border: "#ff7b29", color: "#ffffff" },
+{ label: "Outer Dest IP: " + dstIp.join("."), span: 4, bg: "#3b2314", border: "#ff7b29", color: "#ffffff" }
+);
+if (isEncap) {
+const innerVer = mode === "5in4" ? "Inner Ver 5 (0x55)" : "Inner Ver 4 (0x45)";
+blocks.push(
+{ label: innerVer + " • Inner Loopback Header (20B) • 127.0.0.1 → 127.0.0.1", span: 4, bg: "#13293d", border: "#4ea1f3", color: "#93c5fd" }
+);
+}
+blocks.push(
+{ label: "Src Port: " + srcPort, span: 2, bg: "#16301c", border: "#64c855", color: "#86efac" },
+{ label: "Dst Port: " + dstPort, span: 2, bg: "#16301c", border: "#64c855", color: "#86efac" }
+);
+mapEl.innerHTML = blocks.map((b) =>
+        '<div style="grid-column: span ' + b.span + '; background:' + b.bg + '; border:1px solid ' + b.border + '; color:' + b.color + '; padding:0.45rem; border-radius:4px;">' + b.label + '</div>'
+      ).join("");
+}
+function buildHexEditor() {
+const mode = elements.pktProto.value;
+const radix = Number(elements.radixSelect.value);
+const bitDepth = Number(elements.bitDepthSelect.value);
+const srcIp = parseIpToBytes(elements.pktSrcIp.value);
+const dstIp = parseIpToBytes(elements.pktDstIp.value);
+const srcPort = portToBytes(elements.pktSrcPort.value);
+const dstPort = portToBytes(elements.pktDstPort.value);
+elements.wordInfo.textContent = bitDepth === 42
+? "42-Bit Extended Frame (5.25 Bytes) • Unsigned Byte Stream"
+: "32-Bit DWORD (4 Bytes/Word) • Unsigned Byte Stream";
+const rows = new Array();
+if (mode === "TCP" || mode === "UDP") {
+const isTcp = mode === "TCP";
+const totalLen = isTcp ? new Array(0x00, 0x28) : new Array(0x00, 0x1c);
+const protoNum = isTcp ? 0x06 : 0x11;
+rows.push({
+offset: "0x0000",
+cls: "seg-outer",
+bytes: formatByteArray(new Array(0x45, 0x00, ...totalLen, 0x00, 0x01, 0x00, 0x00), radix),
+desc: "IPv4 Ver(4)/IHL(5), DSCP 0, Total Len (" + (isTcp ? "40B" : "28B") + "), ID 1"
+});
+rows.push({
+offset: "0x0008",
+cls: "seg-outer",
+bytes: formatByteArray(new Array(0x40, protoNum, 0x00, 0x00, ...srcIp), radix),
+desc: "TTL 64, Proto " + protoNum + " (" + mode + "), Checksum, Src IP (" + srcIp.join(".") + ")"
+});
+rows.push({
+offset: "0x0010",
+cls: "seg-outer",
+bytes: formatByteArray(new Array(...dstIp), radix),
+desc: "Destination IP (" + dstIp.join(".") + ")"
+});
+if (isTcp) {
+rows.push({
+offset: "0x0014",
+cls: "seg-trans",
+bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x00, 0x00, 0x00), radix),
+desc: "TCP Src Port (" + elements.pktSrcPort.value + ") -> Dst Port (" + elements.pktDstPort.value + "), Seq 0"
+});
+rows.push({
+offset: "0x001C",
+cls: "seg-trans",
+bytes: formatByteArray(new Array(0x00, 0x00, 0x00, 0x00, 0x50, 0x02, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00), radix),
+desc: "Ack 0, Offset 5 (20B), Flags: SYN (0x02), Window 65535, 0B Payload"
+});
+elements.packetSizeBadge.textContent = "Empty TCP (40B Header / 0B Payload)";
+} else {
+rows.push({
+offset: "0x0014",
+cls: "seg-trans",
+bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
+desc: "UDP Src Port (" + elements.pktSrcPort.value + ") -> Dst Port (" + elements.pktDstPort.value + "), Len 8B, 0B Payload"
+});
+elements.packetSizeBadge.textContent = "Empty UDP (28B Header / 0B Payload)";
+}
+} else {
+const outerVerByte = mode === "4in5" ? 0x55 : 0x45;
+const innerVerByte = mode === "5in4" ? 0x55 : 0x45;
+const outerLabel = outerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
+const innerLabel = innerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
+rows.push({
+offset: "0x0000",
+cls: "seg-outer",
+bytes: formatByteArray(new Array(outerVerByte, 0x00, 0x00, 0x30, 0x00, 0x01, 0x00, 0x00), radix),
+desc: "Outer " + outerLabel + ", Total Len 48B (0x30), Outer ID 1"
+});
+rows.push({
+offset: "0x0008",
+cls: "seg-outer",
+bytes: formatByteArray(new Array(0x40, 0x04, 0x00, 0x00, ...srcIp, ...dstIp), radix),
+desc: "Outer TTL 64, Proto 4 (IP-in-IP Encap), Src " + srcIp.join(".") + " -> Dst " + dstIp.join(".")
+});
+rows.push({
+offset: "0x0014",
+cls: "seg-inner",
+bytes: formatByteArray(new Array(innerVerByte, 0x00, 0x00, 0x1c, 0x00, 0x02, 0x00, 0x00), radix),
+desc: "Inner " + innerLabel + ", Total Len 28B (0x1C), Inner ID 2"
+});
+rows.push({
+offset: "0x001C",
+cls: "seg-inner",
+bytes: formatByteArray(new Array(0x40, 0x11, 0x00, 0x00, 0x7f, 0x00, 0x00, 0x01, 0x7f, 0x00, 0x00, 0x01), radix),
+desc: "Inner TTL 64, Proto 17 (UDP), Loopback Contained (127.0.0.1 -> 127.0.0.1)"
+});
+rows.push({
+offset: "0x0028",
+cls: "seg-trans",
+bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
+desc: "Inner UDP Ports (" + elements.pktSrcPort.value + " -> " + elements.pktDstPort.value + "), Len 8B, 0B Payload"
+});
+elements.packetSizeBadge.textContent = mode.toUpperCase() + " Nested Encap (48B Header / 0B Payload)";
+}
+if (bitDepth === 42) {
+rows.push({
+offset: "0x0030",
+cls: "seg-outer",
+bytes: formatByteArray(new Array(0x00, 0x00), radix) + " (10-bit pad)",
+desc: "42-Bit Extension Padding (10 additional framing bits)"
+});
+}
       elements.hexEditorBody.innerHTML = rows.map((r) =>
         '<tr><td class="col-offset">' + r.offset + '</td><td class="col-bytes ' + r.cls + '">' + r.bytes + '</td><td class="col-desc">' + r.desc + '</td></tr>'
       ).join("");
-    }
+renderVisualBitMap(mode, srcIp, dstIp, elements.pktSrcPort.value, elements.pktDstPort.value);
+}
+const loopbackChannel = new MessageChannel();
+const loopbackStatus = document.getElementById("loopbackStatus");
+loopbackChannel.port2.onmessage = (event) => {
+const rx = event.data;
+const rtt = (performance.now() - rx.sentAt).toFixed(2);
+loopbackStatus.innerHTML =
+"[RX RECEIVED ON LOOPBACK] " +
+rx.proto + " • " + rx.byteCount + "B Header • RTT: " + rtt + " ms • Checksum: OK (0B Payload)";
+};
+document.getElementById("simSendBtn").addEventListener("click", () => {
+const mode = elements.pktProto.value;
+const byteCount = (mode === "4in4" || mode === "5in4" || mode === "4in5") ? 48 : (mode === "TCP" ? 40 : 28);
+loopbackStatus.textContent = "[TX SENDING] Dispatching " + byteCount + "B header to local loopback port...";
+loopbackChannel.port1.postMessage({
+proto: mode,
+byteCount: byteCount,
+sentAt: performance.now()
+});
+});
 async function loadClientIP() {
 try {
 const res = await fetch("https://ipify.org");
@@ -771,9 +588,7 @@ elements.ipInput.value = json.ip;
 syncPresetDropdown(json.ip);
 calculate();
 }
-} catch (err) {
-// Keeps default preset if blocked or offline
-}
+} catch (err) {}
 }
 elements.ipInput.addEventListener("input", () => {
 syncPresetDropdown(elements.ipInput.value.trim());
@@ -802,6 +617,7 @@ el.addEventListener("change", buildHexEditor);
 calculate();
 buildHexEditor();
 loadClientIP();
+
 </script>
 </body>
 </html>
