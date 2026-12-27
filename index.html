@@ -709,7 +709,7 @@
           });
           elements.packetSizeBadge.textContent = "Empty UDP (28B Header / 0B Payload)";
         }
-      } else {
+        } else {
         const outerVerByte = mode === "4in5" ? 0x55 : 0x45;
         const innerVerByte = mode === "5in4" ? 0x55 : 0x45;
         const outerLabel = outerVerByte === 0x55 ? "Experimental IPv5 (0x55)" : "IPv4 (0x45)";
@@ -719,46 +719,48 @@
           offset: "0x0000",
           cls: "seg-outer",
           bytes: formatByteArray(new Array(outerVerByte, 0x00, 0x00, 0x30, 0x00, 0x01, 0x00, 0x00), radix),
-          desc: `Outer ${outerLabel}, Total Len 48B (0x30), Outer ID 1`
+          desc: "Outer " + outerLabel + ", Total Len 48B (0x30), Outer ID 1"
         });
-rows.push({
-offset: "0x0008",
-cls: "seg-outer",
-bytes: formatByteArray(new Array(0x40, 0x04, 0x00, 0x00, ...srcIp, ...dstIp), radix),
-desc: Outer TTL 64, Proto 4 (IP-in-IP Encap), Src ${srcIp.join(".")} -> Dst ${dstIp.join(".")}
-});
-rows.push({
-offset: "0x0014",
-cls: "seg-inner",
-bytes: formatByteArray(new Array(innerVerByte, 0x00, 0x00, 0x1c, 0x00, 0x02, 0x00, 0x00), radix),
-desc: Inner ${innerLabel}, Total Len 28B (0x1C), Inner ID 2
-});
-rows.push({
-offset: "0x001C",
-cls: "seg-inner",
-bytes: formatByteArray(new Array(0x40, 0x11, 0x00, 0x00, 0x7f, 0x00, 0x00, 0x01, 0x7f, 0x00, 0x00, 0x01), radix),
-desc: "Inner TTL 64, Proto 17 (UDP), Loopback Contained (127.0.0.1 -> 127.0.0.1)"
-});
-rows.push({
-offset: "0x0028",
-cls: "seg-trans",
-bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
-desc: Inner UDP Ports (${elements.pktSrcPort.value} -> ${elements.pktDstPort.value}), Len 8B, 0B Payload
-});
-elements.packetSizeBadge.textContent = ${mode.toUpperCase()} Nested Encap (48B Header / 0B Payload);
-}
-if (bitDepth === 42) {
-rows.push({
-offset: "0x0030",
-cls: "seg-outer",
-bytes: formatByteArray(new Array(0x00, 0x00), radix) + " (10-bit pad)",
-desc: "42-Bit Extension Padding (10 additional framing bits)"
-});
-}
-elements.hexEditorBody.innerHTML = rows.map((r) =>
-<tr><td class="col-offset">${r.offset}</td><td class="col-bytes ${r.cls}">${r.bytes}</td><td class="col-desc">${r.desc}</td></tr>
-).join("");
-}
+        rows.push({
+          offset: "0x0008",
+          cls: "seg-outer",
+          bytes: formatByteArray(new Array(0x40, 0x04, 0x00, 0x00, ...srcIp, ...dstIp), radix),
+          desc: "Outer TTL 64, Proto 4 (IP-in-IP Encap), Src " + srcIp.join(".") + " -> Dst " + dstIp.join(".")
+        });
+        rows.push({
+          offset: "0x0014",
+          cls: "seg-inner",
+          bytes: formatByteArray(new Array(innerVerByte, 0x00, 0x00, 0x1c, 0x00, 0x02, 0x00, 0x00), radix),
+          desc: "Inner " + innerLabel + ", Total Len 28B (0x1C), Inner ID 2"
+        });
+        rows.push({
+          offset: "0x001C",
+          cls: "seg-inner",
+          bytes: formatByteArray(new Array(0x40, 0x11, 0x00, 0x00, 0x7f, 0x00, 0x00, 0x01, 0x7f, 0x00, 0x00, 0x01), radix),
+          desc: "Inner TTL 64, Proto 17 (UDP), Loopback Contained (127.0.0.1 -> 127.0.0.1)"
+        });
+        rows.push({
+          offset: "0x0028",
+          cls: "seg-trans",
+          bytes: formatByteArray(new Array(...srcPort, ...dstPort, 0x00, 0x08, 0x00, 0x00), radix),
+          desc: "Inner UDP Ports (" + elements.pktSrcPort.value + " -> " + elements.pktDstPort.value + "), Len 8B, 0B Payload"
+        });
+        elements.packetSizeBadge.textContent = mode.toUpperCase() + " Nested Encap (48B Header / 0B Payload)";
+      }
+
+      if (bitDepth === 42) {
+        rows.push({
+          offset: "0x0030",
+          cls: "seg-outer",
+          bytes: formatByteArray(new Array(0x00, 0x00), radix) + " (10-bit pad)",
+          desc: "42-Bit Extension Padding (10 additional framing bits)"
+        });
+      }
+
+      elements.hexEditorBody.innerHTML = rows.map((r) =>
+        '<tr><td class="col-offset">' + r.offset + '</td><td class="col-bytes ' + r.cls + '">' + r.bytes + '</td><td class="col-desc">' + r.desc + '</td></tr>'
+      ).join("");
+    }
 async function loadClientIP() {
 try {
 const res = await fetch("https://ipify.org");
