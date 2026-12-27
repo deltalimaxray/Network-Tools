@@ -4,20 +4,20 @@
     flex-wrap: nowrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.3rem;
     background-color: #1e2326;
     border: 1px solid #32393e;
     border-radius: 10px;
-    padding: 0.5rem 0.65rem;
+    padding: 0.45rem 0.6rem;
     width: 100%;
     overflow-x: auto;
   }
   .top-nav a {
     color: #93a0a8;
     text-decoration: none;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.4rem 0.6rem;
+    padding: 0.38rem 0.55rem;
     border-radius: 6px;
     border: 1px solid transparent;
     white-space: nowrap;
@@ -34,12 +34,42 @@
     color: #15191b;
     border-color: #ff7b29;
   }
+  .site-footer {
+    margin-top: 0.25rem;
+    padding: 0.85rem 1.25rem;
+    background-color: #1e2326;
+    border: 1px solid #32393e;
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: #93a0a8;
+  }
+  .site-footer a {
+    color: #ff7b29;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
 </style>
 
 <nav class="top-nav" aria-label="Primary Navigation">
-  <a href="index.html">Subnet &amp; Packet Inspector</a>
+  <a href="index.html">Subnet Inspector</a>
   <a href="calculator.html">32-Bit Reduction</a>
   <a href="generator.html">Range Walker</a>
   <a href="visualizer.html">EFM Visualizer</a>
-  <a href="modem.html">Modem &amp; ISP Archive</a>
+  <a href="modem.html">Modem Archive</a>
+  <a href="frame.html">16-Bit Framer</a>
 </nav>
+
+<template id="footer-tpl">
+  <footer class="site-footer">
+    <span>Network-Tools • Client-Side Protocol &amp; Bit-Frame Sandbox</span>
+    <span><a href="https://github.com" target="_blank" rel="noopener">GitHub Repository</a></span>
+  </footer>
+</template>
