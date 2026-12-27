@@ -585,6 +585,30 @@ function addSplice(barIndex, label) {
         waveCtx.fillRect(mx + 5, 6, textW, 15);
         waveCtx.fillStyle = "#ff9e5e";
         waveCtx.fillText(marker.label, mx + 9, 17);
+        
+     waveCanvas.addEventListener("click", (e) => {
+      if (spliceMarkers.length === 0) return;
+      const rect = waveCanvas.getBoundingClientRect();
+      // Scale click X to internal 720px canvas coordinate space
+      const clickX = ((e.clientX - rect.left) / rect.width) * waveCanvas.width;
+      const step = waveCanvas.width / 72;
+
+      let closest = null;
+      let minDist = 28; // 28px click hit-radius around each pin
+
+      for (let i = 0; i < spliceMarkers.length; i++) {
+        const markerX = spliceMarkers[i].barIndex * step + step * 0.4;
+        const dist = Math.abs(clickX - markerX);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = spliceMarkers[i];
+        }
+      }
+
+      if (closest) {
+        spliceTooltip.innerHTML = "<strong style='color:#ff7b29;'>" + closest.label + ":</strong> " + closest.description;
+      }
+    });
     }
 stopAll();
 playHookClick();
