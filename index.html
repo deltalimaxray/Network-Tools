@@ -670,7 +670,24 @@ el.addEventListener("change", buildHexEditor);
 calculate();
 buildHexEditor();
 loadClientIP();
+    window.addEvent("domready", function () {
+      const headers = $$(".accordion-header");
+      const bodies = $$(".accordion-body");
 
+      bodies.each(function (body, idx) {
+        const slider = new Fx.Slide(body, { duration: 280, transition: "quad:out" });
+        // Keep Section 1 open initially, fold Sections 2 & 3 cleanly
+        if (idx > 0) slider.hide();
+
+        headers[idx].addEvent("click", function () {
+          slider.toggle();
+          const arrow = headers[idx].getElement(".arrow");
+          if (arrow) {
+            arrow.set("text", arrow.get("text") === "▼" ? "▶" : "▼");
+          }
+        });
+      });
+    });
 </script>
 </body>
 </html>
