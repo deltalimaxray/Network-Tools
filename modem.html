@@ -300,7 +300,48 @@
       playHookClick();
       statusText.textContent = "Era 5: Early ADSL / Leased Line • Audible Voiceband Silent (Carriers at 25 kHz – 1.1 MHz)";
     });
+        // V.34+ (33.6k) Multi-Tone Line Probing Comb
+    document.getElementById("btnV34").addEventListener("click", () => {
+      stopAll();
+      playHookClick();
+      const probeFreqs = new Array(450, 750, 1050, 1350, 1650, 1950, 2250, 2550, 2850, 3150);
+      for (let i = 0; i < probeFreqs.length; i++) {
+        playTone(probeFreqs[i], "sine", 0.015);
+      }
+      statusText.textContent = "Era 3b: V.34+ (33.6 kbps) • Multi-Tone Copper Line Probing Comb (450–3150 Hz)";
+    });
 
+    // K56flex / x2 & V.90 (56k) Signature "Bong" + Digital Trunk Check
+    document.getElementById("btnK56").addEventListener("click", () => {
+      stopAll();
+      playHookClick();
+      const bongLow = playTone(1375, "sine", 0.08);
+      const bongHigh = playTone(2002, "sine", 0.08);
+      let tick = 0;
+      stepTimer = setInterval(() => {
+        tick += 1;
+        // Classic V.90 / x2 3-pulse "bong" cadence
+        const active = tick % 2 === 1 && tick < 7;
+        bongLow.frequency.setValueAtTime(active ? 1375 : 980, audioCtx.currentTime);
+        bongHigh.frequency.setValueAtTime(active ? 2002 : 1650, audioCtx.currentTime);
+        if (tick >= 7) {
+          stopAll();
+          initAudio();
+          const bufLen = audioCtx.sampleRate * 2;
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * 0.055;
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          src.connect(audioCtx.destination);
+          src.start();
+          activeNodes.push(src);
+          statusText.textContent = "Era 3c: K56flex / x2 / V.90 (56 kbps) • Connected via Digital ISP Trunk";
+        }
+      }, 160);
+      statusText.textContent = "Era 3c: K56flex / x2 / V.90 • Probing for Digital 56k Trunk...";
+    });
     document.getElementById("stopBtn").addEventListener("click", stopAll);
   </script>
 </body>
