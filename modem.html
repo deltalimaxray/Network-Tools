@@ -313,6 +313,7 @@ let activeNodes = new Array();
 let stepTimer = null;
 let analyser = null;
 let masterGain = null;
+let spliceMarkers = new Array();
 const waveCanvas = document.getElementById("waveCanvas");
 const waveCtx = waveCanvas.getContext("2d");
 const vizLabel = document.getElementById("vizLabel");
@@ -505,6 +506,9 @@ statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 (56 kbps) • Digita
 statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 • Probing Digital Trunk...";
 });
 document.getElementById("btnAdsl").addEventListener("click", () => {
+  function addSplice(barIndex, label) {
+      spliceMarkers.push({ barIndex, label });
+    }
       function drawVisualizer() {
       requestAnimationFrame(drawVisualizer);
       const w = waveCanvas.width;
@@ -542,7 +546,34 @@ document.getElementById("btnAdsl").addEventListener("click", () => {
         waveCtx.roundRect(x, midY - amp * 0.5, 3, amp, 2);
         waveCtx.fill();
       }
+        // Draw SoundCloud-style vertical splice pins & stage labels
+      for (let m = 0; m < spliceMarkers.length; m++) {
+        const marker = spliceMarkers[m];
+        const mx = marker.barIndex * step + step * 0.4;
+
+        waveCtx.strokeStyle = "#ff7b29";
+        waveCtx.lineWidth = 1.5;
+        waveCtx.beginPath();
+        waveCtx.moveTo(mx, 14);
+        waveCtx.lineTo(mx, h - 6);
+        waveCtx.stroke();
+
+        // Pin head circle
+        waveCtx.fillStyle = "#ff7b29";
+        waveCtx.beginPath();
+        waveCtx.arc(mx, 14, 3.5, 0, Math.PI * 2);
+        waveCtx.fill();
+
+        // Floating stage label badge
+        waveCtx.font = "bold 10px monospace";
+        const textW = waveCtx.measureText(marker.label).width + 8;
+        waveCtx.fillStyle = "rgba(21, 25, 27, 0.9)";
+        waveCtx.fillRect(mx + 5, 6, textW, 15);
+        waveCtx.fillStyle = "#ff9e5e";
+        waveCtx.fillText(marker.label, mx + 9, 17);
+      }
     }
+  }
 stopAll();
 playHookClick();
 statusText.textContent = "Era 6: BT Openworld / Early ADSL • Microfilter Voiceband Silent (25 kHz – 1.1 MHz)";
