@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dial-Up &amp; Line Progression Synthesizer</title>
+  <title>UK / US Dial-Up &amp; ISP Legacy Archive Synthesizer</title>
   <style>
     :root {
       --bg-body: #15191b;
@@ -33,7 +33,7 @@
 
     .container {
       width: 100%;
-      max-width: 740px;
+      max-width: 780px;
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
@@ -48,14 +48,39 @@
 
     .header-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
       margin-bottom: 1rem;
       padding-bottom: 0.75rem;
       border-bottom: 1px solid var(--border-color);
     }
 
     .title-main { font-size: 1.1rem; font-weight: 700; }
+
+    .region-switch {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .region-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .region-btn.active {
+      background: var(--accent-orange);
+      color: #15191b;
+      border-color: var(--accent-orange);
+    }
 
     .stage-grid {
       display: grid;
@@ -68,7 +93,7 @@
       .stage-grid { grid-template-columns: 1fr; }
     }
 
-    button {
+    button.stage-btn {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       color: var(--text-main);
@@ -81,13 +106,17 @@
       transition: border-color 0.15s;
     }
 
-    button:hover { border-color: var(--accent-orange); }
+    button.stage-btn:hover { border-color: var(--accent-orange); }
+
     button.stop-btn {
       background: #3a1d1d;
-      border-color: #7f1d1d;
+      border: 1px solid #7f1d1d;
       color: #fca5a5;
-      text-align: center;
-      padding: 0.45rem 0.9rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .sub {
@@ -107,242 +136,356 @@
       font-size: 0.82rem;
       color: var(--accent-green);
     }
+
+    /* Chronological ISP SVG Archive Grid */
+    .isp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .isp-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .isp-card svg {
+      width: 100%;
+      height: 54px;
+      border-radius: 5px;
+      display: block;
+    }
+
+    .isp-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .isp-meta strong { color: var(--text-main); }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Synthesizer Card -->
     <div class="card">
       <div class="header-row">
-        <div class="title-main">Copper Line &amp; Modem Era Audio Synthesizer</div>
-        <button class="stop-btn" id="stopBtn" type="button">Hang Up (On-Hook 48V)</button>
+        <div class="title-main">Copper Line &amp; Modem Era Synthesizer</div>
+        <div class="region-switch">
+          <button class="region-btn active" id="btnUk" type="button">UK (BT 350+450 Hz)</button>
+          <button class="region-btn" id="btnUs" type="button">US (Bell 350+440 Hz)</button>
+          <button class="stop-btn" id="stopBtn" type="button">Hang Up</button>
+        </div>
       </div>
 
       <div class="stage-grid">
-        <button id="btnHook" type="button">
-          1. Off-Hook Relay + Dial Tone
-          <span class="sub">Drops 48V line to 9V DC • 350 Hz + 440 Hz continuous tone</span>
+        <button class="stage-btn" id="btnHook" type="button">
+          1. Off-Hook Relay + Exchange Dial Tone
+          <span class="sub" id="dialToneSub">UK BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone</span>
         </button>
 
-        <button id="btnBell103" type="button">
+        <button class="stage-btn" id="btnRing" type="button">
+          1b. Exchange Ringing Cadence
+          <span class="sub" id="ringToneSub">UK BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)</span>
+        </button>
+
+        <button class="stage-btn" id="btnBell103" type="button">
           2. Acoustic Coupler / Bell 103 (300 bps)
-          <span class="sub">1962 FSK • Alternates 1070 Hz / 1270 Hz &amp; 2025 Hz / 2225 Hz</span>
+          <span class="sub">1962 FSK • Alternates 1070/1270 Hz &amp; 2025/2225 Hz</span>
         </button>
 
-        <button id="btnV32" type="button">
+        <button class="stage-btn" id="btnV32" type="button">
           3. V.32bis Handshake (14.4 kbps)
-          <span class="sub">1991 • 2100 Hz echo-canceller disable + QAM carrier training</span>
+          <span class="sub">1991 • 2100 Hz echo-canceller disable + QAM carrier</span>
         </button>
 
-        <button id="btnV34" type="button">
-          3b. V.34+ Line Probing (33.6 kbps)
-          <span class="sub">1996 • Multi-tone frequency comb (150–3750 Hz) testing copper attenuation</span>
+        <button class="stage-btn" id="btnV34" type="button">
+          4. V.FC / V.34+ Line Probing (28.8k–33.6k)
+          <span class="sub">1993–1996 • Multi-tone comb testing copper attenuation</span>
         </button>
 
-        <button id="btnK56" type="button">
-          3c. Early 56k: K56flex / x2 &amp; V.90
-          <span class="sub">1996–1998 • Proprietary 56k chirps &amp; V.90 "bong" probing before PCM hiss</span>
+        <button class="stage-btn" id="btnV90" type="button">
+          5. K56flex / x2 / V.90 &amp; V.92 (56 kbps)
+          <span class="sub">1996–2000 • V.8bis chirps, "bong" probe &amp; PCM data hiss</span>
         </button>
 
-
-        <button id="btnV92" type="button">
-          4. V.90 / V.92 56k Handshake
-          <span class="sub">1998–2000 • V.8bis chirps, probing tones &amp; PCM data hiss</span>
-        </button>
-
-        <button id="btnAdsl" type="button">
-          5. Early Leased Line / ADSL (1999+)
-          <span class="sub">Voiceband silent (&lt;3.4 kHz filtered) • Data at 25 kHz – 1.1 MHz</span>
+        <button class="stage-btn" id="btnAdsl" type="button">
+          6. BT Openworld / Early ADSL (512 kbps+)
+          <span class="sub">2000+ • Microfilter blocks &lt;3.4 kHz; carrier at 25 kHz – 1.1 MHz</span>
         </button>
       </div>
 
-      <div class="status-bar" id="statusText">Line State: ON-HOOK (48V DC idle power present, 0 Hz audio)</div>
+      <div class="status-bar" id="statusText">Line State: ON-HOOK (UK BT 50V DC idle line power, 0 Hz audio)</div>
+    </div>
+
+    <!-- Chronological UK ISP Legacy SVG Archive -->
+    <div class="card">
+      <div class="header-row">
+        <div class="title-main">UK Dial-Up &amp; Early Broadband ISP Archive (Chronological)</div>
+        <span style="font-size:0.78rem; color:var(--text-muted);">1989 – 2000</span>
+      </div>
+
+      <div class="isp-grid">
+        <!-- 1. CompuServe (1989 UK) -->
+        <div class="isp-card">
+          <svg viewBox="0 0 220 54" xmlns="http://w3.org">
+            <rect width="220" height="54" rx="5" fill="#0f294a" />
+            <circle cx="28" cy="27" r="14" fill="none" stroke="#38bdf8" stroke-width="3" />
+            <circle cx="28" cy="27" r="6" fill="#facc15" />
+            <text x="52" y="33" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="17">CompuServe</text>
+          </svg>
+          <div class="isp-meta"><strong>1989 (UK Launch)</strong> • Early dial-up online service &amp; CIS forums via local POPs.</div>
+        </div>
+
+        <!-- 2. Demon Internet (1992) -->
+        <div class="isp-card">
+          <svg viewBox="0 0 220 54" xmlns="http://w3.org">
+            <rect width="220" height="54" rx="5" fill="#1f1114" />
+            <polygon points="18,40 28,14 38,40" fill="#ef4444" />
+            <text x="48" y="33" fill="#f87171" font-family="Courier New, monospace" font-weight="bold" font-size="18">DEMON.NET</text>
+          </svg>
+          <div class="isp-meta"><strong>June 1992</strong> • First UK consumer dial-up ISP ("Tenner a Month" IP access).</div>
+        </div>
+
+        <!-- 3. AOL UK (1996) -->
+        <div class="isp-card">
+          <svg viewBox="0 0 220 54" xmlns="http://w3.org">
+            <rect width="220" height="54" rx="5" fill="#102a4c" />
+            <polygon points="28,11 44,41 12,41" fill="none" stroke="#60a5fa" stroke-width="2.5" />
+            <circle cx="28" cy="24" r="4" fill="#fbbf24" />
+            <text x="54" y="34" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="19">AOL UK</text>
+          </svg>
+          <div class="isp-meta"><strong>Early 1996</strong> • Famous for ubiquitous free trial CDs &amp; "You've Got Mail".</div>
+        </div>
+
+        <!-- 4. Freeserve (Sept 1998) -->
+        <div class="isp-card">
+          <svg viewBox="0 0 220 54" xmlns="http://w3.org">
+            <rect width="220" height="54" rx="5" fill="#1b263b" />
+            <circle cx="28" cy="27" r="13" fill="#ff7b29" />
+            <path d="M22 27 L34 27 M28 21 L28 33" stroke="#1b263b" stroke-width="3" />
+            <text x="48" y="33" fill="#ff9e5e" font-family="Arial, sans-serif" font-weight="bold" font-size="18">freeserve</text>
+          </svg>
+          <div class="isp-meta"><strong>Sept 1998 (Dixons)</strong> • Pioneered UK subscription-free 0845 dial-up.</div>
+        </div>
+
+        <!-- 5. Tesco.net (1999) -->
+        <div class="isp-card">
+          <svg viewBox="0 0 220 54" xmlns="http://w3.org">
+            <rect width="220" height="54" rx="5" fill="#172554" />
+            <rect x="14" y="16" width="24" height="6" fill="#ef4444" />
+            <rect x="14" y="25" width="24" height="6" fill="#ffffff" />
+            <rect x="14" y="34" width="24" height="6" fill="#3b82f6" />
+            <text x="48" y="34" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="18">tesco.net</text>
+          </svg>
+          <div class="isp-meta"><strong>1999</strong> • Supermarket checkout CD-ROM dial-up on 0845 local rates.</div>
+        </div>
+        <!-- 6. BT Openworld (2000) -->
+        <div class="isp-card">
+          <svg viewBox="0 0 220 54" xmlns="http://w3.org">
+            <rect width="220" height="54" rx="5" fill="#1e1b4b" />
+            <circle cx="28" cy="27" r="13" fill="none" stroke="#a855f7" stroke-width="3" />
+            <circle cx="28" cy="27" r="5" fill="#38bdf8" />
+            <text x="48" y="33" fill="#e9d5ff" font-family="Arial, sans-serif" font-weight="bold" font-size="16">BT Openworld</text>
+          </svg>
+          <div class="isp-meta"><strong>2000</strong> • First mass-market UK 512 kbps ADSL broadband rollout.</div>
+        </div>
+      </div>
     </div>
   </div>
-
   <script>
-    let audioCtx = null;
-    let activeNodes = new Array();
-    let stepTimer = null;
-
-    const statusText = document.getElementById("statusText");
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-    }
-
-    function stopAll() {
-      if (stepTimer) {
-        clearInterval(stepTimer);
-        stepTimer = null;
-      }
-      for (let i = 0; i < activeNodes.length; i++) {
-        try {
-          activeNodes[i].stop();
-          activeNodes[i].disconnect();
-        } catch (e) {}
-      }
-      activeNodes = new Array();
-      statusText.textContent = "Line State: ON-HOOK (48V DC idle power present, 0 Hz audio)";
-    }
-
-    function playHookClick() {
-      initAudio();
-      const bufferSize = audioCtx.sampleRate * 0.03;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 180);
-      }
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      noise.connect(audioCtx.destination);
-      noise.start();
-    }
-
-    function playTone(freq, type, gainVal) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(gainVal || 0.08, audioCtx.currentTime);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      activeNodes.push(osc);
-      return osc;
-    }
-
-    document.getElementById("btnHook").addEventListener("click", () => {
-      stopAll();
-      playHookClick();
-      playTone(350, "sine", 0.07);
-      playTone(450, "sine", 0.07);
-      statusText.textContent = "Line State: OFF-HOOK (9V DC) • Dial Tone (350 Hz + 450 Hz)";
-    });
-
-    document.getElementById("btnBell103").addEventListener("click", () => {
-      stopAll();
-      playHookClick();
-      const orig = playTone(1070, "sine", 0.08);
-      const ans = playTone(2025, "sine", 0.06);
-      let flip = false;
-      stepTimer = setInterval(() => {
-        flip = !flip;
-        orig.frequency.setValueAtTime(flip ? 1270 : 1070, audioCtx.currentTime);
-        ans.frequency.setValueAtTime(flip ? 2225 : 2025, audioCtx.currentTime);
-      }, 65);
-      statusText.textContent = "Era 2: Bell 103 (300 bps) • FSK Mark/Space Warble (1070/1270 Hz & 2025/2225 Hz)";
-    });
-
-    document.getElementById("btnV32").addEventListener("click", () => {
-      stopAll();
-      playHookClick();
-      const carrier = playTone(2100, "sine", 0.09);
-      let phase = 0;
-      stepTimer = setInterval(() => {
-        phase += 1;
-        if (phase === 4) {
-          carrier.frequency.setValueAtTime(1800, audioCtx.currentTime);
-          playTone(600, "triangle", 0.04);
-          playTone(3000, "triangle", 0.04);
-        } else if (phase > 4) {
-          const jitter = 1800 + (Math.random() * 900 - 450);
-          carrier.frequency.setValueAtTime(jitter, audioCtx.currentTime);
-        }
-      }, 150);
-      statusText.textContent = "Era 3: V.32bis (14.4 kbps) • 2100 Hz Answer Tone -> 1800 Hz QAM Training";
-    });
-
-    document.getElementById("btnV92").addEventListener("click", () => {
-      stopAll();
-      playHookClick();
-      const toneA = playTone(1375, "sine", 0.07);
-      const toneB = playTone(2002, "sine", 0.07);
-      let stage = 0;
-      stepTimer = setInterval(() => {
-        stage += 1;
-        if (stage < 6) {
-          toneA.frequency.setValueAtTime(stage % 2 === 0 ? 1529 : 1375, audioCtx.currentTime);
-          toneB.frequency.setValueAtTime(stage % 2 === 0 ? 2225 : 2002, audioCtx.currentTime);
-        } else if (stage === 6) {
-          stopAll();
-          initAudio();
-          // Filtered white/pink noise simulating 56k PCM constellation hiss
-          const bufLen = audioCtx.sampleRate * 2;
-          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-          const ch = buf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * 0.06;
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf;
-          src.loop = true;
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.value = 1850;
-          filter.Q.value = 0.7;
-          src.connect(filter);
-          filter.connect(audioCtx.destination);
-          src.start();
-          activeNodes.push(src);
-          statusText.textContent = "Era 4: V.90/V.92 (56 kbps) • Digital PCM Constellation Data Hiss (300–3400 Hz)";
-        }
-      }, 140);
-      statusText.textContent = "Era 4: V.90/V.92 • V.8bis Negotiation & Line Probing...";
-    });
-
-    document.getElementById("btnAdsl").addEventListener("click", () => {
-      stopAll();
-      playHookClick();
-      statusText.textContent = "Era 5: Early ADSL / Leased Line • Audible Voiceband Silent (Carriers at 25 kHz – 1.1 MHz)";
-    });
-        // V.34+ (33.6k) Multi-Tone Line Probing Comb
-    document.getElementById("btnV34").addEventListener("click", () => {
-      stopAll();
-      playHookClick();
-      const probeFreqs = new Array(450, 750, 1050, 1350, 1650, 1950, 2250, 2550, 2850, 3150);
-      for (let i = 0; i < probeFreqs.length; i++) {
-        playTone(probeFreqs[i], "sine", 0.015);
-      }
-      statusText.textContent = "Era 3b: V.34+ (33.6 kbps) • Multi-Tone Copper Line Probing Comb (450–3150 Hz)";
-    });
-
-    // K56flex / x2 & V.90 (56k) Signature "Bong" + Digital Trunk Check
-    document.getElementById("btnK56").addEventListener("click", () => {
-      stopAll();
-      playHookClick();
-      const bongLow = playTone(1375, "sine", 0.08);
-      const bongHigh = playTone(2002, "sine", 0.08);
-      let tick = 0;
-      stepTimer = setInterval(() => {
-        tick += 1;
-        // Classic V.90 / x2 3-pulse "bong" cadence
-        const active = tick % 2 === 1 && tick < 7;
-        bongLow.frequency.setValueAtTime(active ? 1375 : 980, audioCtx.currentTime);
-        bongHigh.frequency.setValueAtTime(active ? 2002 : 1650, audioCtx.currentTime);
-        if (tick >= 7) {
-          stopAll();
-          initAudio();
-          const bufLen = audioCtx.sampleRate * 2;
-          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-          const ch = buf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * 0.055;
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf;
-          src.loop = true;
-          src.connect(audioCtx.destination);
-          src.start();
-          activeNodes.push(src);
-          statusText.textContent = "Era 3c: K56flex / x2 / V.90 (56 kbps) • Connected via Digital ISP Trunk";
-        }
-      }, 160);
-      statusText.textContent = "Era 3c: K56flex / x2 / V.90 • Probing for Digital 56k Trunk...";
-    });
-    document.getElementById("stopBtn").addEventListener("click", stopAll);
+    let region = "UK";
+let audioCtx = null;
+let activeNodes = new Array();
+let stepTimer = null;
+const btnUk = document.getElementById("btnUk");
+const btnUs = document.getElementById("btnUs");
+const dialToneSub = document.getElementById("dialToneSub");
+const ringToneSub = document.getElementById("ringToneSub");
+const statusText = document.getElementById("statusText");
+function initAudio() {
+if (!audioCtx) {
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+audioCtx = new AudioContextClass();
+}
+if (audioCtx.state === "suspended") {
+audioCtx.resume();
+}
+}
+function stopAll() {
+if (stepTimer) {
+clearInterval(stepTimer);
+stepTimer = null;
+}
+for (let i = 0; i < activeNodes.length; i++) {
+try {
+activeNodes[i].stop();
+activeNodes[i].disconnect();
+} catch (e) {}
+}
+activeNodes = new Array();
+statusText.textContent = region === "UK"
+? "Line State: ON-HOOK (UK BT 50V DC idle power present, 0 Hz audio)"
+: "Line State: ON-HOOK (US Bell 48V DC idle power present, 0 Hz audio)";
+}
+function setRegion(newRegion) {
+region = newRegion;
+btnUk.classList.toggle("active", region === "UK");
+btnUs.classList.toggle("active", region === "US");
+dialToneSub.textContent = region === "UK"
+? "UK BT: 50V → 9V DC • 350 Hz + 450 Hz continuous tone"
+: "US Bell: 48V → 9V DC • 350 Hz + 440 Hz continuous tone";
+ringToneSub.textContent = region === "UK"
+? "UK BT: 400 Hz + 450 Hz double-ring cadence (0.4s on, 0.2s off)"
+: "US Bell: 440 Hz + 480 Hz single-ring cadence (2s on, 4s off)";
+stopAll();
+}
+btnUk.addEventListener("click", () => setRegion("UK"));
+btnUs.addEventListener("click", () => setRegion("US"));
+function playHookClick() {
+initAudio();
+const bufferSize = audioCtx.sampleRate * 0.03;
+const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+const data = buffer.getChannelData(0);
+for (let i = 0; i < bufferSize; i++) {
+data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 180);
+}
+const noise = audioCtx.createBufferSource();
+noise.buffer = buffer;
+noise.connect(audioCtx.destination);
+noise.start();
+}
+function playTone(freq, type, gainVal) {
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = type || "sine";
+osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+gain.gain.setValueAtTime(gainVal || 0.07, audioCtx.currentTime);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+activeNodes.push(osc);
+return { osc, gain };
+}
+document.getElementById("btnHook").addEventListener("click", () => {
+stopAll();
+playHookClick();
+const highFreq = region === "UK" ? 450 : 440;
+playTone(350, "sine", 0.07);
+playTone(highFreq, "sine", 0.07);
+statusText.textContent = region === "UK"
+? "Line State: OFF-HOOK (UK BT 9V DC) • Dial Tone (350 Hz + 450 Hz)"
+: "Line State: OFF-HOOK (US Bell 9V DC) • Dial Tone (350 Hz + 440 Hz)";
+});
+document.getElementById("btnRing").addEventListener("click", () => {
+stopAll();
+playHookClick();
+const f1 = region === "UK" ? 400 : 440;
+const f2 = region === "UK" ? 450 : 480;
+const t1 = playTone(f1, "sine", 0.06);
+const t2 = playTone(f2, "sine", 0.06);
+let step = 0;
+stepTimer = setInterval(() => {
+step = (step + 1) % 15;
+let on = false;
+if (region === "UK") {
+// UK double ring: 0.4s on, 0.2s off, 0.4s on, 2.0s off
+on = step === 0 || step === 1 || step === 3 || step === 4;
+} else {
+// US single ring: 2.0s on, 4.0s off
+on = step < 6;
+}
+t1.gain.gain.setValueAtTime(on ? 0.06 : 0, audioCtx.currentTime);
+t2.gain.gain.setValueAtTime(on ? 0.06 : 0, audioCtx.currentTime);
+}, 200);
+statusText.textContent = region === "UK"
+? "UK BT Ringing Cadence: 400 Hz + 450 Hz (brrr-brrr ... brrr-brrr)"
+: "US Bell Ringing Cadence: 440 Hz + 480 Hz (brrrrrrr ... brrrrrrr)";
+});
+document.getElementById("btnBell103").addEventListener("click", () => {
+stopAll();
+playHookClick();
+const orig = playTone(1070, "sine", 0.07);
+const ans = playTone(2025, "sine", 0.05);
+let flip = false;
+stepTimer = setInterval(() => {
+flip = !flip;
+orig.osc.frequency.setValueAtTime(flip ? 1270 : 1070, audioCtx.currentTime);
+ans.osc.frequency.setValueAtTime(flip ? 2225 : 2025, audioCtx.currentTime);
+}, 65);
+statusText.textContent = "Era 2: Bell 103 (300 bps) • FSK Mark/Space Warble";
+});
+document.getElementById("btnV32").addEventListener("click", () => {
+stopAll();
+playHookClick();
+const carrier = playTone(2100, "sine", 0.08);
+let phase = 0;
+stepTimer = setInterval(() => {
+phase += 1;
+if (phase === 4) {
+carrier.osc.frequency.setValueAtTime(1800, audioCtx.currentTime);
+playTone(600, "triangle", 0.03);
+playTone(3000, "triangle", 0.03);
+} else if (phase > 4) {
+carrier.osc.frequency.setValueAtTime(1800 + (Math.random() * 900 - 450), audioCtx.currentTime);
+}
+}, 150);
+statusText.textContent = "Era 3: V.32bis (14.4 kbps) • 2100 Hz Answer Tone -> 1800 Hz QAM Training";
+});
+document.getElementById("btnV34").addEventListener("click", () => {
+stopAll();
+playHookClick();
+const probes = new Array(450, 750, 1050, 1350, 1650, 1950, 2250, 2550, 2850, 3150);
+for (let i = 0; i < probes.length; i++) {
+playTone(probes[i], "sine", 0.015);
+}
+statusText.textContent = "Era 4: V.FC / V.34+ (28.8k–33.6k) • Multi-Tone Copper Line Probing Comb";
+});
+document.getElementById("btnV90").addEventListener("click", () => {
+stopAll();
+playHookClick();
+const bongLow = playTone(1375, "sine", 0.07);
+const bongHigh = playTone(2002, "sine", 0.07);
+let tick = 0;
+stepTimer = setInterval(() => {
+tick += 1;
+const active = tick % 2 === 1 && tick < 7;
+bongLow.osc.frequency.setValueAtTime(active ? 1375 : 980, audioCtx.currentTime);
+bongHigh.osc.frequency.setValueAtTime(active ? 2002 : 1650, audioCtx.currentTime);
+if (tick >= 7) {
+stopAll();
+initAudio();
+const bufLen = audioCtx.sampleRate * 2;
+const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+const ch = buf.getChannelData(0);
+for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * 0.055;
+const src = audioCtx.createBufferSource();
+src.buffer = buf;
+src.loop = true;
+const filter = audioCtx.createBiquadFilter();
+filter.type = "bandpass";
+filter.frequency.value = 1850;
+filter.Q.value = 0.7;
+src.connect(filter);
+filter.connect(audioCtx.destination);
+src.start();
+activeNodes.push(src);
+statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 (56 kbps) • Digital PCM Data Hiss";
+}
+}, 155);
+statusText.textContent = "Era 5: K56flex / x2 / V.90 / V.92 • Probing Digital Trunk...";
+});
+document.getElementById("btnAdsl").addEventListener("click", () => {
+stopAll();
+playHookClick();
+statusText.textContent = "Era 6: BT Openworld / Early ADSL • Microfilter Voiceband Silent (25 kHz – 1.1 MHz)";
+});
+document.getElementById("stopBtn").addEventListener("click", stopAll);
   </script>
 </body>
 </html>
